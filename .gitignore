@@ -1,0 +1,10 @@
+logs/
+.DS_Store
+__pycache__/
+*.mp4
+
+# personal notes and scratch tools, not part of the project
+OFFICE-LAMP-CHECKLIST.md
+HOW-TO.md
+score.py
+find_*.py

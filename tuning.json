@@ -1,0 +1,117 @@
+{
+ "rev": 9,
+ "up": {
+  "calm": 0.56,
+  "groove": 0.72
+ },
+ "down": {
+  "peak": 0.66,
+  "groove": 0.52
+ },
+ "hold": 1500,
+ "calm": {
+  "every": 4,
+  "top": 32,
+  "pulse": 0,
+  "dim": 18,
+  "decay": 0.7,
+  "decayMax": 520
+ },
+ "groove": {
+  "every": 2,
+  "top": 90,
+  "pulse": 70,
+  "dim": 4,
+  "decay": 0.45,
+  "decayMax": 300
+ },
+ "peak": {
+  "every": 1,
+  "top": 100,
+  "dim": 1,
+  "decay": 0.35,
+  "decayMax": 240
+ },
+ "strobe": {
+  "ratio": 1.3,
+  "min": 0.7,
+  "cool": 20000,
+  "times": 1,
+  "hold": 380,
+  "dim": 6
+ },
+ "ambient": {
+  "every": 350,
+  "min": 8,
+  "range": 40,
+  "idle": 1500
+ },
+ "warm": [
+  [
+   255,
+   120,
+   0
+  ],
+  [
+   255,
+   60,
+   0
+  ],
+  [
+   230,
+   20,
+   10
+  ],
+  [
+   255,
+   150,
+   30
+  ]
+ ],
+ "vivid": [
+  [
+   0,
+   70,
+   255
+  ],
+  [
+   255,
+   0,
+   170
+  ],
+  [
+   255,
+   50,
+   0
+  ],
+  [
+   255,
+   255,
+   255
+  ]
+ ],
+ "build": {
+  "ratio": 1.5,
+  "window": 6000,
+  "ramp": 8000,
+  "max": 20000,
+  "top": 95,
+  "pulse": 80,
+  "dim": 6,
+  "decay": 0.35,
+  "decayMax": 260
+ },
+ "darkSwap": true,
+ "wheel": true,
+ "wheelStep": 37,
+ "preLock": {
+  "max": 25
+ },
+ "slow": {
+  "bpm": [
+   70,
+   110
+  ],
+  "min": 0.55
+ }
+}
