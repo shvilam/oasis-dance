@@ -49,6 +49,16 @@ Tips:
 - Don't refresh the page after you share the tab audio. Refreshing stops the share.
 - It works best with songs between about 95 and 130 BPM that have a clear beat.
 
+## Pick a colour yourself (no music)
+On the music step, **Or pick a colour yourself** opens a separate screen. On the live screen the same thing is **Pick a colour**, which stops the music show.
+
+- **Colour wheel:** the angle is the hue, and the distance from the centre is how strong the colour is. The centre is white.
+- **Brightness:** the slider, from 1% to 100%.
+- **Turn off / Turn on:** switches the lamp. Choosing a colour or brightness turns it back on.
+- **Turn off in:** 5 minutes to 2 hours. When the time is up, the page fades the lamp out, puts it back in white mode so the Oasis app and its schedule work again, switches it off and disconnects. Press the active time again, or **Cancel**, to stop the timer. Leaving the screen also cancels it.
+
+The timer runs in the page, so keep the tab open and the computer awake until it ends. Without a connected lamp the screen works as a preview on the on-screen lamp.
+
 ## Light organ preview (Lamps · 3)
 On the live screen, **Lamps · 1 / 3** switches to a 3-lamp preview that works like a drum kit in light:
 

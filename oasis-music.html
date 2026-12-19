@@ -618,6 +618,178 @@
       #simple.live #s-foot {
         display: none;
       }
+      /* manual colour screen: the lamp on the left, the controls on the right; nothing here depends on music */
+      #simple.manual #s-stage {
+        left: 31%;
+        top: 46%;
+        width: min(62vh, 44vw, 600px);
+        height: min(62vh, 44vw, 600px);
+      }
+      #simple.manual #s-prog {
+        opacity: 0;
+      }
+      #s-manual {
+        position: absolute;
+        left: 57%;
+        top: 50%;
+        width: min(340px, 38vw);
+        transform: translateY(calc(-50% + 24px));
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+          transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      #s-manual.in {
+        opacity: 1;
+        transform: translateY(-50%);
+        pointer-events: auto;
+        transition-delay: 0.12s;
+      }
+      #s-manual h2 {
+        font:
+          700 34px/1.05 "DM Sans",
+          system-ui;
+        letter-spacing: -0.035em;
+        text-transform: none;
+        margin: 0 0 6px;
+        padding: 0;
+        color: var(--ink);
+      }
+      #s-manual p {
+        font:
+          400 14px/1.4 "DM Sans",
+          system-ui;
+        color: #75706a;
+        margin: 0 0 18px;
+        min-height: 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      #s-manual p .link {
+        font-size: 14px;
+        padding: 0;
+        text-decoration: underline;
+      }
+      #m-wheel {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        margin: 0 0 22px;
+        cursor: crosshair;
+        touch-action: none;
+        outline-offset: 5px;
+        background:
+          radial-gradient(circle closest-side, #fff 0%, rgba(255, 255, 255, 0) 100%),
+          conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+        box-shadow:
+          0 0 0 1px rgba(23, 21, 20, 0.08),
+          0 10px 30px rgba(23, 21, 20, 0.1);
+      }
+      #m-dot {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        margin: -13px 0 0 -13px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+        pointer-events: none;
+      }
+      .m-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 14px;
+      }
+      .m-row.top {
+        align-items: flex-start;
+        margin-bottom: 6px;
+      }
+      .m-row.top .m-lab {
+        padding-top: 8px;
+      }
+      .m-lab {
+        font:
+          500 14px "DM Sans",
+          system-ui;
+        color: #75706a;
+        width: 82px;
+        flex: none;
+      }
+      #m-bri {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        accent-color: #171514;
+      }
+      #m-briv {
+        font:
+          500 14px "DM Sans",
+          system-ui;
+        color: var(--ink);
+        width: 42px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .m-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        background: transparent;
+        border: 1px solid rgba(23, 21, 20, 0.16);
+        color: var(--ink);
+        border-radius: 999px;
+        height: 34px;
+        padding: 0 14px;
+        font:
+          500 14px "DM Sans",
+          system-ui;
+        cursor: pointer;
+        margin: 0;
+      }
+      .chip:hover {
+        background: #fff;
+      }
+      .chip.on {
+        background: #171514;
+        border-color: #171514;
+        color: #faf8f2;
+      }
+      .m-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-left: -10px;
+      }
+      @media (max-width: 820px) {
+        #simple.manual #s-stage {
+          left: 50%;
+          top: 15%;
+          width: min(190px, 24vh);
+          height: min(190px, 24vh);
+        }
+        #s-manual {
+          left: 50%;
+          top: 29%;
+          width: min(340px, 90vw);
+          transform: translate(-50%, 24px);
+        }
+        #s-manual.in {
+          transform: translate(-50%, 0);
+        }
+        #m-wheel {
+          width: 170px;
+          height: 170px;
+          margin: 0 auto 16px;
+        }
+        #simple.manual #s-foot {
+          display: none;
+        }
+      }
       /* live HUD */
       #s-hud {
         position: absolute;
@@ -811,14 +983,47 @@
           <div class="acts">
             <button class="cta" id="c-sound">Choose what's playing</button>
             <div class="err" id="e-sound"></div>
+            <button class="link" id="c-manual">Or pick a colour yourself</button>
           </div>
         </section>
+      </div>
+      <div id="s-manual">
+        <h2>Pick a colour</h2>
+        <p id="m-conn"></p>
+        <div id="m-wheel" tabindex="0" role="slider" aria-label="Colour: angle is the hue, distance from the centre is how strong it is">
+          <div id="m-dot"></div>
+        </div>
+        <div class="m-row">
+          <span class="m-lab">Brightness</span>
+          <input type="range" id="m-bri" min="1" max="100" value="60" aria-label="Brightness" />
+          <span id="m-briv">60%</span>
+        </div>
+        <div class="m-row">
+          <span class="m-lab">Light</span>
+          <button class="chip" id="m-power">Turn off</button>
+        </div>
+        <div class="m-row top">
+          <span class="m-lab">Turn off in</span>
+          <div class="m-chips" id="m-timer">
+            <button class="chip" data-min="5">5 min</button><button class="chip" data-min="15">15 min</button
+            ><button class="chip" data-min="30">30 min</button><button class="chip" data-min="60">1 hour</button
+            ><button class="chip" data-min="120">2 hours</button>
+          </div>
+        </div>
+        <p id="m-tstate">
+          <span id="m-tleft"></span> <button class="link" id="m-tcancel" style="display: none">Cancel</button>
+        </p>
+        <div class="m-links">
+          <button class="link" id="m-music">Sync to music</button>
+          <button class="link" id="m-handback" title="Back to white and disconnect, so the Oasis app works again">Back to Oasis app</button>
+        </div>
       </div>
       <div id="s-hud">
         <div id="s-chip"><span id="s-stat">Listening</span><span id="s-budget"></span></div>
         <div class="row">
           <button class="pill2" id="c-organ" title="Preview a 3-lamp light organ">Lamps · 1</button
           ><button class="pill2" id="c-handback" title="Back to white and disconnect, so the Oasis app works again">Back to Oasis app</button
+          ><button class="pill2" id="c-tomanual" title="Stop the music show and choose a colour yourself">Pick a colour</button
           ><button class="pill2" id="c-restart">Start over</button>
         </div>
       </div>
@@ -1412,7 +1617,7 @@ const MESH = (() => {
           }
         }
       };
-      const PAGE_VERSION = "20261212-2116";
+      const PAGE_VERSION = "20261219-1225";
       const $ = (id) => document.getElementById(id);
       const SHIP = [];
       const log = (...a) => {
@@ -3636,17 +3841,22 @@ registerProcessor('oasis-tap',T);`;
             prev.classList.add("out");
             setTimeout(() => prev.classList.remove("out"), 600);
           }
+          const was = cur;
           cur = name;
           const nx = el("s-" + name);
           if (nx) requestAnimationFrame(() => nx.classList.add("in"));
           root.classList.toggle("live", name === "live");
           root.classList.toggle("welcome", name === "welcome");
+          root.classList.toggle("manual", name === "manual");
+          if (was === "manual") manLeave();
+          if (name === "manual") manEnter();
           const idx = { keys: 0, lamp: 1, sound: 2, live: 3 }[name];
           [...el("s-prog").children].forEach((d, i) => d.classList.toggle("on", idx != null && i <= idx));
           if (typeof rec === "function") rec("ui-step", name);
         }
         window.__simpleShow = show;
         const after = () => (!NET ? "keys" : SIM() ? "lamp" : "sound");
+        let afterLamp = "sound"; // where to go once the lamp is connected ("manual" when Connect was pressed on the colour screen)
         document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => show(after())));
         document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => show(b.dataset.skip)));
         el("c-keys").onclick = () => {
@@ -3678,7 +3888,11 @@ registerProcessor('oasis-tap',T);`;
           el("s-stage").classList.remove("pulse");
           b.classList.remove("busy");
           b.textContent = "Connect";
-          if (!SIM()) setTimeout(() => show("sound"), 1500);
+          if (!SIM()) {
+            const to = afterLamp;
+            afterLamp = "sound";
+            setTimeout(() => show(to), 1500);
+          }
           else if (wrongNet) {
             el("e-lamp").innerHTML =
               'That lamp doesn\'t match your keys. If there are other OASIS_ lamps around, pick another one. If it is yours, it has new keys: export them again, then <a href="#" id="e-newkeys">choose the new file</a>.';
@@ -3748,13 +3962,14 @@ registerProcessor('oasis-tap',T);`;
           POOL.style.opacity = (0.8 * k).toFixed(2);
           // coloured light on the wall/room around the lamp (multiply = how coloured light tints a pale wall)
           const live = cur === "live",
+            man = cur === "manual",
             cy = live ? 47 : 30;
           const wl = mix([255, 255, 255], hue, Math.min(1, (live ? 0.9 : 0.75) * k + 0.05));
           const fr = el("amb-img").getBoundingClientRect(),
             fx = fr.left + fr.width * 0.542,
             fy = fr.top + fr.height * 0.404;
           if (!(live && ORG.on)) setBodyHoles([fr]);
-          if (!(live && ORG.on)) LIGHT.style.background = live
+          if (!(live && ORG.on)) LIGHT.style.background = live || man
             ? `radial-gradient(ellipse ${(fr.width * 0.78) | 0}px ${(fr.height * 0.7) | 0}px at ${fx | 0}px ${fy | 0}px, rgb(${wl}) 0%, rgb(${mix([255, 255, 255], wl, 0.55)}) 45%, #fff 78%)`
             : `radial-gradient(ellipse 32% 34% at 54% ${cy}%, rgb(${wl}) 0%, rgb(${mix([255, 255, 255], wl, 0.55)}) 45%, #fff 78%)`;
           const ORB = el("orb");
@@ -3803,6 +4018,7 @@ registerProcessor('oasis-tap',T);`;
               el("s-budget").textContent = `3 lamps would need ≈ ${rate.toFixed(0)} msgs/s · comfortable up to ~${ORG_BUDGET}`;
             }
           } else if (el("s-budget").textContent) el("s-budget").textContent = "";
+          if (man) manConn();
           if (cur === "live") {
             const quiet = typeof silent !== "undefined" && silent;
             const sec = typeof section !== "undefined" ? section : "";
@@ -3815,6 +4031,292 @@ registerProcessor('oasis-tap',T);`;
                   : { calm: "Calm", groove: "Groove", peak: "Peak" }[sec] || "Listening";
           }
         })();
+        // ---- manual colour screen ----
+        // Wheel: angle = hue, distance from the centre = saturation (centre is white). Slider = brightness.
+        // Timer = turn the lamp off later. None of it uses the music code; opening this screen stops a running show.
+        const MAN = { h: 28, s: 0.75, b: 60, on: true, end: 0, min: 0, note: "", dP: false, dC: false, dB: false, busy: false, drag: false, tick: false, last: 0 };
+        try {
+          const m = JSON.parse(sget("oasis-manual") || "null");
+          if (m && isFinite(m.h) && isFinite(m.s) && isFinite(m.b)) {
+            MAN.h = (((+m.h % 360) + 360) % 360) || 0;
+            MAN.s = Math.min(1, Math.max(0, +m.s));
+            MAN.b = Math.min(100, Math.max(1, Math.round(+m.b)));
+          }
+        } catch (_) {}
+        function hsv(h, s) {
+          /* value is always 1: brightness is its own lamp command */
+          const f = (n) => {
+            const k = (n + h / 60) % 6;
+            return Math.round(255 * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))));
+          };
+          return [f(5), f(3), f(1)];
+        }
+        function manUI() {
+          const W = el("m-wheel"),
+            R = W.clientWidth / 2,
+            a = (MAN.h * Math.PI) / 180,
+            d = el("m-dot");
+          d.style.left = R + Math.sin(a) * MAN.s * R + "px";
+          d.style.top = R - Math.cos(a) * MAN.s * R + "px";
+          d.style.background = `rgb(${hsv(MAN.h, MAN.s)})`;
+          el("m-bri").value = MAN.b;
+          el("m-briv").textContent = MAN.b + "%";
+          el("m-power").textContent = MAN.on ? "Turn off" : "Turn on";
+          W.setAttribute("aria-valuetext", `hue ${Math.round(MAN.h)}°, strength ${Math.round(MAN.s * 100)}%`);
+        }
+        function manSave() {
+          sset("oasis-manual", JSON.stringify({ h: Math.round(MAN.h), s: +MAN.s.toFixed(3), b: MAN.b }));
+        }
+        /* One sender at a time, and it always sends the newest values: dragging never queues up stale colours,
+           and the lamp's safe message gap (sendWait) sets the pace. */
+        async function manPush() {
+          if (MAN.busy) return;
+          MAN.busy = true;
+          try {
+            while (MAN.dP || MAN.dC || MAN.dB) {
+              if (MAN.dP) {
+                MAN.dP = false;
+                await sendWait(MESH.cmd.power(MAN.on));
+                if (MAN.on) {
+                  if (colorMode !== "rgb") {
+                    /* sendWait, not ensureColor(): its plain send() is dropped when it follows another message closely */
+                    await sendWait(MESH.cmd.mode(true));
+                    await sleep(300);
+                    colorMode = "rgb";
+                  }
+                  MAN.dC = MAN.dB = true; /* back on: show the chosen colour and brightness */
+                }
+              }
+              if (!MAN.on) {
+                MAN.dC = MAN.dB = false;
+                continue;
+              }
+              /* at most ~10 messages a second while dragging: smooth for the eye, gentle on the lamp */
+              const wait = 100 - (performance.now() - MAN.last);
+              if (wait > 0) await sleep(wait);
+              if (MAN.dC) {
+                MAN.dC = false;
+                await sendWait(MESH.cmd.rgb(...hsv(MAN.h, MAN.s)));
+              }
+              if (MAN.dB) {
+                MAN.dB = false;
+                await sendWait(MESH.cmd.brightness(MAN.b));
+              }
+              MAN.last = performance.now();
+            }
+          } catch (e) {
+            log("Manual colour: could not send:", e.message);
+          } finally {
+            MAN.busy = false;
+          }
+        }
+        function manChanged(what) {
+          if (!MAN.on) {
+            MAN.on = true; /* choosing a colour or brightness turns the lamp back on */
+            MAN.dP = true;
+          }
+          if (what === "c") MAN.dC = true;
+          else MAN.dB = true;
+          manUI();
+          manPush();
+        }
+        function manPick(ev) {
+          const r = el("m-wheel").getBoundingClientRect(),
+            R = r.width / 2,
+            dx = ev.clientX - (r.left + R),
+            dy = ev.clientY - (r.top + R);
+          MAN.h = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+          MAN.s = Math.min(1, Math.hypot(dx, dy) / R);
+          manChanged("c");
+        }
+        {
+          const W = el("m-wheel");
+          W.addEventListener("pointerdown", (ev) => {
+            try {
+              W.setPointerCapture(ev.pointerId);
+            } catch (_) {}
+            MAN.drag = true;
+            manPick(ev);
+          });
+          W.addEventListener("pointermove", (ev) => {
+            if (MAN.drag) manPick(ev);
+          });
+          ["pointerup", "pointercancel"].forEach((t) =>
+            W.addEventListener(t, () => {
+              if (MAN.drag) manSave();
+              MAN.drag = false;
+            }),
+          );
+          W.addEventListener("keydown", (ev) => {
+            const k = ev.key;
+            if (k === "ArrowLeft") MAN.h = (MAN.h + 355) % 360;
+            else if (k === "ArrowRight") MAN.h = (MAN.h + 5) % 360;
+            else if (k === "ArrowUp") MAN.s = Math.min(1, MAN.s + 0.05);
+            else if (k === "ArrowDown") MAN.s = Math.max(0, MAN.s - 0.05);
+            else return;
+            ev.preventDefault();
+            manChanged("c");
+            manSave();
+          });
+        }
+        el("m-bri").oninput = (e) => {
+          MAN.b = Math.min(100, Math.max(1, +e.target.value || 1));
+          manChanged("b");
+        };
+        el("m-bri").onchange = manSave;
+        el("m-power").onclick = () => {
+          MAN.on = !MAN.on;
+          MAN.dP = true;
+          if (!MAN.on) manTimer(0);
+          MAN.note = "";
+          manUI();
+          manTimerUI();
+          manPush();
+        };
+        /* ---- turn-off timer: counts on the page's background-safe clock, so a hidden tab still fires on time ---- */
+        function manTimer(min) {
+          MAN.end = min ? Date.now() + min * 60000 : 0;
+          MAN.min = min || 0;
+          if (min) MAN.note = "";
+          manTimerUI();
+          if (min) {
+            rec("manual-timer", min + " min");
+            if (!MAN.tick) manTick();
+          }
+        }
+        function manTick() {
+          MAN.tick = false;
+          if (!MAN.end) return;
+          if (Date.now() >= MAN.end) {
+            manTimerFire();
+            return;
+          }
+          manTimerUI();
+          MAN.tick = true;
+          schedule(manTick, 500);
+        }
+        function manTimerUI() {
+          document
+            .querySelectorAll("#m-timer .chip")
+            .forEach((c) => c.classList.toggle("on", !!MAN.end && +c.dataset.min === MAN.min));
+          el("m-tcancel").style.display = MAN.end ? "" : "none";
+          if (!MAN.end) {
+            el("m-tleft").textContent = MAN.note;
+            return;
+          }
+          const s = Math.max(0, Math.ceil((MAN.end - Date.now()) / 1000)),
+            hh = Math.floor(s / 3600),
+            mm = Math.floor((s % 3600) / 60),
+            ss = String(s % 60).padStart(2, "0");
+          el("m-tleft").textContent = "Turns off in " + (hh ? hh + ":" + String(mm).padStart(2, "0") : mm) + ":" + ss;
+        }
+        async function manTimerFire() {
+          MAN.end = 0;
+          MAN.min = 0;
+          MAN.on = false;
+          MAN.dP = MAN.dC = MAN.dB = false;
+          MAN.note = "Turned off by the timer.";
+          manUI();
+          manTimerUI();
+          rec("manual-timer", "fired");
+          while (MAN.busy) await sleep(20);
+          MAN.busy = true;
+          try {
+            const real = !SIM();
+            /* fade out, then leave the lamp in white mode before switching it off: the Oasis app never switches the
+               mode back itself, so a lamp left in colour mode would ignore the app's tones and schedule tomorrow */
+            for (let b = Math.round(MAN.b * 0.6); b > 1; b = Math.round(b * 0.6)) {
+              await sendWait(MESH.cmd.brightness(b));
+              await sleep(200);
+            }
+            await sendWait(MESH.cmd.brightness(1));
+            await sendWait(MESH.cmd.mode(false));
+            await sendWait(MESH.cmd.cct(3000));
+            await sendWait(MESH.cmd.power(false));
+            colorMode = "white";
+            if (real) {
+              await sleep(400);
+              try {
+                dev && dev.gatt.disconnect();
+              } catch (_) {}
+              MAN.note = "Turned off by the timer. The lamp is back with the Oasis app.";
+              log("Timer: lamp off, back in white mode, disconnected.");
+            }
+          } catch (e) {
+            log("Timer: could not switch the lamp off:", e.message);
+            MAN.note = "The timer ended, but the lamp did not answer.";
+          } finally {
+            MAN.busy = false;
+            manTimerUI();
+          }
+        }
+        document.querySelectorAll("#m-timer .chip").forEach(
+          (c) =>
+            (c.onclick = () => {
+              const min = +c.dataset.min;
+              manTimer(MAN.end && MAN.min === min ? 0 : min); /* pressing the active one cancels it */
+            }),
+        );
+        el("m-tcancel").onclick = () => manTimer(0);
+        /* connection line: say plainly when the real lamp is not being controlled */
+        let manConnShown = "";
+        function manConn() {
+          const real = !SIM(),
+            key = real ? "on:" + ((dev && dev.name) || "") : "off";
+          if (key === manConnShown) return;
+          manConnShown = key;
+          const p = el("m-conn");
+          p.textContent = "";
+          if (real) {
+            p.textContent = "Controlling " + ((dev && dev.name) || "your lamp") + ".";
+            return;
+          }
+          p.append("Preview only: no lamp connected. ");
+          const b = document.createElement("button");
+          b.className = "link";
+          b.textContent = "Connect";
+          b.onclick = () => {
+            afterLamp = "manual";
+            show(NET ? "lamp" : "keys");
+          };
+          p.append(b);
+        }
+        function manEnter() {
+          const wasPlaying = !!stream;
+          try {
+            stopMusic();
+          } catch (_) {}
+          MAN.on = true;
+          MAN.note = "";
+          MAN.dP = MAN.dC = MAN.dB = true;
+          manUI();
+          manTimerUI();
+          manPush();
+          /* a last step of the music show can still land just after we take over: set the colour once more */
+          if (wasPlaying)
+            schedule(() => {
+              if (cur === "manual" && MAN.on) {
+                MAN.dC = MAN.dB = true;
+                manPush();
+              }
+            }, 900);
+        }
+        function manLeave() {
+          manTimer(0); /* the timer belongs to this screen */
+        }
+        el("c-manual").onclick = () => show("manual");
+        el("c-tomanual").onclick = () => show("manual");
+        el("m-music").onclick = () => show("sound");
+        el("m-handback").onclick = async () => {
+          const b = el("m-handback");
+          b.textContent = "…";
+          manTimer(0);
+          await handBack(true);
+          b.textContent = "Back to Oasis app";
+        };
+        addEventListener("resize", () => {
+          if (cur === "manual") manUI();
+        });
         show("welcome");
       })();
     </script>
