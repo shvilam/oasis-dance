@@ -1,48 +1,70 @@
-# Oasis Dance
+# Oasis Dance: music sync for Oasis Ambient lamps
 
-Makes a Mixtiles **Oasis Ambient** lamp react to the music playing in a Chrome tab: colour hits on the beat, calm in quiet parts, ramps up on builds, and a white hit on the drop. It talks to the lamp **locally over Bluetooth Mesh**, straight from Chrome. No cloud, no Wi-Fi, no app needed while it runs.
+Make your Oasis Ambient lamp follow the music in a Chrome tab. The light softens in quiet passages, changes colour on the beat and flashes white on the drop. Chrome talks to the lamp **directly over Bluetooth Mesh**: no cloud, no Wi-Fi and no app while it runs.
 
-> Unofficial hobby project. The lamp protocol was worked out from public sources and testing, not from Mixtiles. It only sends power, mode, colour, brightness and blink commands. It never changes firmware or settings.
->
-> Flashing light: not recommended for people with photosensitive epilepsy.
+> **Flashing lights.** Not recommended for people with photosensitive epilepsy. Avoid Music mode and its on-screen preview if you are sensitive to flashing lights.
+
+**Try it without a lamp.** Open [Oasis Dance](https://shvilam.github.io/oasis-dance/oasis-music.html) in Chrome on a computer.
+1. Press **Preview without a lamp**.
+2. Switch to **Music** and press **Choose what's playing**.
+3. Pick a tab that's playing music and turn on **Share tab audio**. The on-screen lamp shows what the light would do.
+
+**Connect a real lamp.** Set it up in the official Oasis app first. You then export its Bluetooth keys once, which takes a few technical steps ([step 1](#1-export-your-lamp-keys-one-time)). Keep that file private.
+
+**Just want a steady light?** Stay on **Colour** to pick a colour, set the brightness and start a turn-off timer.
+
+Oasis Dance is an unofficial hobby project, not affiliated with [Oasis](https://heyoasis.com/) or Mixtiles. The lamp protocol was worked out from public sources and testing. The page only sends power, mode, colour, brightness and blink commands. It never changes firmware or settings.
 
 ## What you need
-- A Mac (or PC) with **Chrome** and Bluetooth. Safari and iPhone can't do Web Bluetooth.
-- **Python 3** (already on macOS).
+- A Mac or PC with Bluetooth and **Chrome** or Edge. Safari and iPhone can't do Web Bluetooth.
+- **Python 3** and **git**, for the key export. On a Mac, `xcode-select --install` adds both.
 - An Oasis Ambient lamp set up in **your own** Oasis account.
 - One-time: the lamp's mesh keys exported from your account (step 1).
 
 ## 1. Export your lamp keys (one time)
 The keys live in your Oasis account. You sign in yourself, and only the mesh keys are saved to `~/oasis-credentials.json`.
 
-1. Get the exporter. It's LouisIV's open-source project (MIT):
+1. Get this project and the exporter it builds on, LouisIV's open-source project (MIT):
    ```sh
+   git clone https://github.com/shvilam/oasis-dance.git
    git clone https://github.com/LouisIV/oasis-ambient-custom-component.git
    ```
-2. Copy `tools/manual_export.py` from this folder into that repo's `tools/` folder.
+2. Copy the export helper into the exporter's `tools/` folder:
+   ```sh
+   cp oasis-dance/tools/manual_export.py oasis-ambient-custom-component/tools/
+   ```
 3. Run it:
    ```sh
-   python3 tools/manual_export.py
+   python3 oasis-ambient-custom-component/tools/manual_export.py
    ```
-   Add `--apple` if you sign in with Apple.
+   It signs in with Google. Add `--apple` if you sign in with Apple.
 4. Open the printed link in Chrome, with DevTools > Network open and "Preserve log" on. Sign in.
 5. Find the last `applogin.heyoasis.com` request with status 302, and copy its `location` header (it starts with `rainmaker://`).
-6. Paste it into the terminal.
+6. Paste it into the terminal within a few minutes.
 
-Keep `~/oasis-credentials.json` private: anyone with it can control your lamps. If you ever **remove and re-add** the lamp in the Oasis app, it gets new keys, so export again.
-
-## 2. Run it
+Keep `~/oasis-credentials.json` private: anyone with it can control your lamps. If you ever **remove and re-add** the lamp in the Oasis app, it gets new keys, so export again. The helper never overwrites a file, so give the new one another name:
 ```sh
-cd music-sync
+python3 oasis-ambient-custom-component/tools/manual_export.py ~/oasis-credentials-new.json
+```
+Then load it in the page: press **Lamp and saved keys** on the Connect step, or under **Advanced** > **1 · Mesh keys**, and choose **Choose another key file**.
+
+## 2. Open the page
+Use the [live page](https://shvilam.github.io/oasis-dance/oasis-music.html). There is nothing to install. Your keys stay in your browser, and the page sends no run logs.
+
+Or run your own copy, which lets you edit `tuning.json` and saves run logs on your computer:
+```sh
+cd oasis-dance
 python3 server.py
 ```
-Chrome opens at **http://127.0.0.1:8765/oasis-music.html**. Keep the terminal open while you use the page, and press Ctrl+C to stop.
+Your default browser opens **http://127.0.0.1:8765/oasis-music.html**. If that isn't Chrome or Edge, open the address there. Keep the terminal open while you use the page, and press Ctrl+C to stop.
 
-## 3. Use it (Simple view)
-1. **Get started**, then **Choose key file**: pick `~/oasis-credentials.json`. It's remembered on this computer after the first time.
+Pick one of the two and stay with it. The browser keeps your key and settings separately for each address.
+
+## 3. Use it
+1. **Connect my lamp**, then **Choose key file**: pick the exported file. If it holds several homes or lamps, the page asks which one to use and saves only that home. Your choice is remembered in this browser. **Lamp and saved keys** changes the lamp, replaces the key file or removes the saved keys.
 2. **Connect**, then pick your `OASIS_…` lamp in Chrome's popup. The lamp blinks green twice. The page remembers it, so next time Chrome shows only your lamp. That's handy where there are many Oasis lamps, like an office or a store. To start over, use **Show all lamps**, or Advanced > **Forget lamp**.
 3. You land on the lamp screen. The switch at the top picks the mode: **Colour** or **Music**. The page opens in the mode you used last.
-4. For music, switch to **Music**, press **Choose what's playing**, pick the tab that's playing, and tick **Share tab audio**. The lamp fills the screen, and the controls hide after a few seconds. Move the mouse to bring them back.
+4. For music, switch to **Music**, press **Choose what's playing**, pick the tab that's playing, and turn on **Share tab audio**. The lamp fills the screen, and the controls hide after a few seconds. Move the mouse to bring them back.
 
 The bottom row is about the lamp, so it stays in both modes: the turn-off timer and **Back to Oasis app**. Phones can't share a tab's audio, so they show only Colour.
 
@@ -79,11 +101,12 @@ The virtual lamps run through the same lamp model as the real one: Bluetooth del
 The **Advanced** link at the bottom right has the full controls: tests, modes, beat engine, tempo, logs, and the virtual-lamp delay model. Most people never need it.
 
 ## Tuning without code
-`tuning.json` sets how each part of a song looks: calm / groove / peak / build, brightness, how dark it dims between beats, colours, and the white hit. The page reloads it every 3 seconds, so you can edit it while music plays.
+`tuning.json` sets how each part of a song looks: calm / groove / peak / build, brightness, how dark it dims between beats, colours, and the white hit. When you run your own copy, the page reloads it every 3 seconds, so you can edit it while music plays.
 
 ## Files
 | File | What it is |
 |---|---|
+| `index.html` | Forwards the short address, https://shvilam.github.io/oasis-dance/, to the app |
 | `oasis-music.html` | The whole app in one file: UI, Bluetooth Mesh, beat engine, virtual lamp |
 | `server.py` | Tiny local server (Python standard library only) that also saves run logs to `logs/` |
 | `tuning.json` | Look and feel per song section |
@@ -95,13 +118,34 @@ The **Advanced** link at the bottom right has the full controls: tests, modes, b
 ## Troubleshooting
 | Symptom | Fix |
 |---|---|
-| "Your lamp has new keys" / "Beacon from a different network" | The lamp was re-added in the app. Export the keys again (step 1). |
-| "no network beacon within 15 s" | Close the Oasis app on your phone, bring the computer closer, and click Connect again. |
-| Chrome shows a long list of `OASIS_…` lamps | Pick yours (the name is in Advanced after the first connect). Picking someone else's lamp gives "That lamp doesn't match your keys". |
+| "That lamp doesn't match your keys" | You picked someone else's lamp, or yours was re-added in the Oasis app and has new keys. Pick another lamp, or export the keys again under a new file name and load that file (step 1). |
+| "already exists; pass another path" when exporting | An earlier key file is still there. Add a new file name to the command (step 1). |
+| "Not found. Keep the lamp close and the Oasis app closed." | Close the Oasis app on your phone, bring the computer closer, and click Connect again. |
+| Chrome shows a long list of `OASIS_…` lamps | Pick yours. Its name is in Advanced after the first connect. |
 | Oasis app can turn the lamp on/off and dim it, but not change its white tone, and the schedule stops | The page left the lamp in colour mode. Press **Back to Oasis app** on the lamp screen, or Advanced > **Disconnect**. That sets white mode, 3000 K and 60%, and frees the Bluetooth link. |
 | "Port 8765 is busy" | The server is already running. Just open the URL. |
 | Light is late or misses beats | Advanced > Lead ms "auto" should be ticked. Also keep the target set to the single lamp, not a room. |
 | Page looks old | Refresh with Cmd+Shift+R. |
 
+## More ways to use Oasis lights
+For the lamps and their companion app, start with [Oasis](https://heyoasis.com/). These independent projects offer other ways to use them. Checked in December 2026.
+
+| Project | What you can do | Where it runs | How it reaches the lights |
+|---|---|---|---|
+| **Oasis Dance** | Sync a lamp to a song, preview it on screen or pick a steady colour | Chrome or Edge on a computer | Bluetooth Mesh |
+| [Oasis Lights by msafar024](https://github.com/msafar024/oasis-lights) | Follow music through the phone's microphone, run colour effects and control several rooms | A web page: Chrome on Android, or the Bluefy app on iPhone. Set up for the author's own lamps, so expect to edit it for yours | Bluetooth Mesh |
+| [Afterglow](https://github.com/ljohn2/RGB-for-oasis) | Save RGB colours, schedule a room and use a home-screen widget | Android, or a web app with a local Python service | Oasis cloud |
+| [Oasis Lights for Mac](https://github.com/malpern/oasis-lights-mac) | Choose custom colours and white presets from a Mac | macOS with a local bridge, optional Home Assistant | Bluetooth Mesh |
+| [Oasis Ambient Local BLE](https://github.com/LouisIV/oasis-ambient-custom-component) | Experiment with RGB and white temperature | Home Assistant. Experimental: its README says lamp control from there isn't confirmed yet | Bluetooth Mesh |
+| [Oasis for Home Assistant](https://github.com/sciyoshi/oasis-mesh) | Automate power, brightness and white temperature, with an offline option | Home Assistant | Bluetooth Mesh first, Oasis cloud as a fallback you can turn off |
+| [Oasis Lights](https://github.com/longweekendprojects/oasis-lights) | Control power, brightness and warmth from anywhere | Home Assistant | Oasis cloud |
+| [Oasis lights for Home Assistant](https://github.com/jameswestover/oasis_ha) | Control each room as a single light and select white presets | Home Assistant | Oasis cloud |
+
+Setup can still need an Oasis account and internet access, even where control is local. Supported models and testing on real lamps vary, so check each project's notes before installing.
+
+**Explore further.** Try [Afterglow's colour preview](https://ljohn2.github.io/RGB-for-oasis/#preview), read the [Oasis Lights technical field guide](https://malpern.github.io/oasis-lights-mac/), or see [what oasis-mesh has and hasn't tested on real lamps](https://github.com/sciyoshi/oasis-mesh/blob/main/docs/research.md).
+
 ## Credits
-The Bluetooth Mesh encoder was ported from LouisIV/oasis-ambient-custom-component (MIT). The lamp protocol knowledge builds on several community projects; see `LAMP-TECH-NOTES.md`.
+- [LouisIV/oasis-ambient-custom-component](https://github.com/LouisIV/oasis-ambient-custom-component) (MIT): the Bluetooth Mesh encoder was ported from it, and the key export helper runs on its exporter.
+- [malpern/oasis-lights-mac](https://github.com/malpern/oasis-lights-mac), [msafar024/oasis-lights](https://github.com/msafar024/oasis-lights) and [longweekendprojects/oasis-lights](https://github.com/longweekendprojects/oasis-lights): lamp protocol research. See `LAMP-TECH-NOTES.md`.
+- aubio through aubiojs, and realtime-bpm-analyzer: beat and tempo detection.

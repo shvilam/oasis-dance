@@ -479,7 +479,12 @@
         margin: 0 auto;
       }
       #s-welcome .acts {
-        margin-top: 34px;
+        margin-top: 24px;
+        gap: 8px;
+      }
+      #s-welcome .hint {
+        margin-top: 0;
+        max-width: none;
       }
       .st .acts {
         display: flex;
@@ -1251,6 +1256,105 @@
       body.pro #back-simple {
         display: block;
       }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      /* choose a home and lamp, or remove the saved keys (used by both views) */
+      #keys-dlg,
+      #about-dlg {
+        width: min(400px, calc(100vw - 32px));
+        box-sizing: border-box;
+        border: 0;
+        border-radius: 22px;
+        padding: 26px;
+        background: #faf8f2;
+        color: #171514;
+        font:
+          400 16px/1.45 "DM Sans",
+          system-ui;
+      }
+      #keys-dlg::backdrop,
+      #about-dlg::backdrop {
+        background: rgba(12, 12, 11, 0.45);
+      }
+      #keys-dlg h2,
+      #about-dlg h2 {
+        font:
+          600 24px/1.15 "DM Sans",
+          system-ui;
+        letter-spacing: -0.02em;
+        text-transform: none;
+        color: inherit;
+        margin: 0 0 8px;
+      }
+      #keys-dlg p,
+      #about-dlg p {
+        margin: 0 0 16px;
+        color: rgba(23, 21, 20, 0.7);
+      }
+      #keys-dlg label {
+        display: block;
+        margin: 0 0 14px;
+        color: inherit;
+        font-weight: 500;
+      }
+      #keys-dlg select {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: 46px;
+        margin-top: 6px;
+        padding: 0 12px;
+        border: 1px solid #cfcac3;
+        border-radius: 12px;
+        background: #fff;
+        color: #171514;
+        font: inherit;
+      }
+      #keys-dlg .acts,
+      #about-dlg .acts {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin-top: 20px;
+      }
+      #keys-dlg .cta,
+      #about-dlg .cta {
+        background: #0c0c0b;
+        color: #faf8f2;
+        width: 100%;
+        height: 50px;
+        line-height: 50px;
+      }
+      #keys-dlg .link {
+        color: rgba(23, 21, 20, 0.7);
+      }
+      #keys-dlg [hidden] {
+        display: none;
+      }
+      #about-dlg h3 {
+        font:
+          600 16px/1.3 "DM Sans",
+          system-ui;
+        color: inherit;
+        margin: 0 0 4px;
+      }
+      #about-dlg a {
+        color: #171514;
+      }
+      #s-about {
+        background: none;
+        border: 0;
+        margin: -8px;
+        padding: 8px;
+        color: rgba(23, 21, 20, 0.7);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -1285,13 +1389,14 @@
           <h1>Oasis Dance</h1>
           <p>Makes your light dance<br />to your music</p>
           <div class="acts">
-            <button class="cta" data-go>Get started</button>
+            <button class="cta" data-go>Connect my lamp</button>
+            <button class="link" id="w-preview" data-skip>Preview without a lamp</button>
             <div class="hint" id="w-hint"></div>
           </div>
         </section>
         <section class="st" id="s-keys">
           <h1>Add your lamp key</h1>
-          <p>Choose your exported key file, <b>oasis-credentials.json</b>.<br />It stays on this Mac.</p>
+          <p>Choose your exported key file, <b>oasis-credentials.json</b>.<br />It stays on this computer.</p>
           <div class="acts">
             <button class="cta" id="c-keys">Choose key file</button>
             <div class="err" id="e-keys"></div>
@@ -1304,8 +1409,11 @@
           <div class="acts">
             <button class="cta" id="c-lamp">Connect</button>
             <div class="err" id="e-lamp"></div>
-            <button class="link" id="c-anylamp" style="display: none">Show all lamps</button>
-            <button class="link" data-skip="sound">Skip</button>
+            <div class="links">
+              <button class="link" id="c-anylamp" style="display: none">Show all lamps</button>
+              <button class="link" id="c-managekeys">Lamp and saved keys</button>
+              <button class="link" data-skip="sound">Skip</button>
+            </div>
           </div>
         </section>
         <section class="st" id="s-sound">
@@ -1357,9 +1465,47 @@
       </div>
       <div id="s-foot">
         Unofficial project, not made by Oasis. Flashing light: not recommended for people with photosensitive epilepsy.
+        <button id="s-about">About</button>
       </div>
       <button id="s-adv">Advanced</button>
     </div>
+    <dialog id="keys-dlg" aria-labelledby="k-title">
+      <h2 id="k-title"></h2>
+      <p id="k-text"></p>
+      <label id="k-homerow">Home <select id="k-home"></select></label>
+      <label id="k-lamprow">Lamp <select id="k-lamp"></select></label>
+      <div class="acts">
+        <button class="cta" id="k-ok"></button>
+        <button class="link" id="k-file">Choose another key file</button>
+        <button class="link" id="k-remove">Remove saved keys</button>
+        <button class="link" id="k-cancel">Cancel</button>
+      </div>
+    </dialog>
+    <dialog id="about-dlg" aria-labelledby="a-title">
+      <h2 id="a-title">About Oasis Dance</h2>
+      <p>
+        A free hobby project that makes an Oasis Ambient lamp follow your music. It is unofficial, and not affiliated with
+        Oasis or Mixtiles.
+      </p>
+      <h3>What you need</h3>
+      <p>
+        Chrome or Edge on a computer with Bluetooth, an Oasis Ambient lamp set up in your own Oasis account, and its key
+        file. <a href="https://github.com/shvilam/oasis-dance#1-export-your-lamp-keys-one-time" target="_blank" rel="noopener">How to get the key file</a>
+      </p>
+      <h3>Other Oasis projects</h3>
+      <p>
+        Independent projects run Oasis lights from a phone, a Mac or Home Assistant.
+        <a href="https://github.com/shvilam/oasis-dance#more-ways-to-use-oasis-lights" target="_blank" rel="noopener">Compare them</a>
+      </p>
+      <h3>Credits</h3>
+      <p>
+        Builds on <a href="https://github.com/LouisIV/oasis-ambient-custom-component" target="_blank" rel="noopener">LouisIV’s Bluetooth Mesh work</a>, lamp
+        research by other Oasis projects, and the aubio and realtime-bpm-analyzer libraries.
+        <a href="https://github.com/shvilam/oasis-dance#credits" target="_blank" rel="noopener">Full credits</a>
+      </p>
+      <p><a href="https://github.com/shvilam/oasis-dance" target="_blank" rel="noopener">Source code on GitHub</a></p>
+      <form method="dialog" class="acts"><button class="cta">Close</button></form>
+    </dialog>
     <div class="layout">
       <main>
         <h1>
@@ -1369,7 +1515,8 @@
         </h1>
         <section>
           <h2>1 · Mesh keys</h2>
-          <div class="row"><input type="file" id="file" accept=".json,application/json" /></div>
+          <div class="row"><input type="file" id="file" accept=".json,application/json" />
+            <button class="s" id="managekeys" disabled>Lamp and saved keys</button></div>
           <small
             >Choose the <code>oasis-credentials.json</code> made by the exporter. It is read only in this
             browser tab and never uploaded.</small
@@ -1946,11 +2093,16 @@ const MESH = (() => {
           }
         }
       };
-      const PAGE_VERSION = "20261224-1625";
+      const PAGE_VERSION = "20261224-2000";
       const $ = (id) => document.getElementById(id);
+      // Run logs go only to the local server (server.py). The public page sends and keeps none.
+      let shipOk = location.protocol === "http:" && ["127.0.0.1", "localhost"].includes(location.hostname);
       const SHIP = [];
+      const ship = (o) => {
+        if (shipOk) SHIP.push(JSON.stringify(o));
+      };
       const log = (...a) => {
-        SHIP.push(JSON.stringify({ t: new Date().toISOString(), k: "log", m: a.join(" ") }));
+        ship({ t: new Date().toISOString(), k: "log", m: a.join(" ") });
         $("log").textContent =
           new Date().toLocaleTimeString() + "  " + a.join(" ") + "\n" + $("log").textContent;
       };
@@ -1994,66 +2146,248 @@ const MESH = (() => {
         };
       }
       let wrongNet = false;
-      $("file").onchange = async (e) => {
-        try {
-          const j = JSON.parse(await e.target.files[0].text());
-          loadMesh(j, true);
-        } catch (err) {
-          log("Could not read file:", err.message);
-        }
+      const isLamp = (n) =>
+        (n.elements || []).some((el) =>
+          (el.models || []).some((m) => String(m.modelId).toUpperCase() === "02E5C00A"),
+        );
+      const lampsOf = (m) => (m.nodes || []).filter(isLamp);
+      const homeName = (m) => m.meshName || "Unnamed home";
+      const lampLabel = (n) => n.name || "Lamp " + n.unicastAddress;
+      const key0 = (list) => {
+        const k = Array.isArray(list) && list.find((x) => x && x.index === 0);
+        return k && typeof k.key === "string" && k.key.replace(/[^0-9a-f]/gi, "").length === 32 ? k.key : null;
       };
-      function loadMesh(j, save) {
+      // every home in an export that has the keys we need
+      function readHomes(j) {
+        const all = (j && (j.meshes || (j.netKeys ? [j] : []))) || [];
+        return Array.isArray(all) ? all.filter((m) => m && key0(m.netKeys) && key0(m.appKeys)) : [];
+      }
+      // the lamp the owner chose in this home, or null if none was chosen or it is no longer there
+      function chosenLamp(m) {
         try {
-          const ms = j.meshes || (j.netKeys ? [j] : []);
-          if (!ms.length) throw Error("no mesh in file");
-          wrongNet = false;
-          mesh = ms[0];
-          if (ms.length > 1)
-            log("File has", ms.length, "meshes; using the first:", mesh.meshName || mesh.meshUUID);
-          NET = MESH.hex(mesh.netKeys.find((k) => k.index === 0).key);
-          APP = MESH.hex(mesh.appKeys.find((k) => k.index === 0).key);
-          const nodes = (mesh.nodes || []).filter((n) =>
-            (n.elements || []).some((el) =>
-              (el.models || []).some((m) => String(m.modelId).toUpperCase() === "02E5C00A"),
-            ),
-          );
-          const groups = mesh.groups || [];
-          const t = $("target");
-          t.innerHTML = "";
-          groups.forEach((g) =>
-            t.add(
-              new Option("Room: " + (g.name || g.address) + " (" + g.address + ")", parseAddr(g.address)),
-            ),
-          );
-          nodes.forEach((n) =>
-            t.add(
-              new Option(
-                "Lamp: " + (n.name || n.unicastAddress) + " (" + n.unicastAddress + ")",
-                parseAddr(n.unicastAddress),
-              ),
-            ),
-          );
-          t.add(new Option("All lamps (FFFF)", 0xffff));
-          pickSender();
-          $("meshinfo").textContent =
-            `Mesh "${mesh.meshName || ""}": ${nodes.length} lamp(s), ${groups.length} room(s). Sender 0x${SRC.toString(16)}, next seq ${seqNext}.`;
-          $("connect").disabled = false;
-          if (save) {
-            sset("oasis-keys", JSON.stringify({ meshes: [slimMesh(mesh)] }));
-            log("Keys loaded and saved on this Mac.");
-          } else log("Keys loaded from this Mac.");
+          const c = JSON.parse(sget("oasis-target") || "null");
+          return c && c.mesh === m.meshUUID && lampsOf(m).some((n) => parseAddr(n.unicastAddress) === c.addr)
+            ? c.addr
+            : null;
+        } catch (_) {
+          return null;
+        }
+      }
+      function setLamp(addr) {
+        if (chosenLamp(mesh) !== addr) forgetName(); // the remembered Bluetooth name may be the other lamp's
+        sset("oasis-target", JSON.stringify({ mesh: mesh.meshUUID, addr }));
+        $("target").value = addr;
+      }
+      const forgetName = () => {
+        try {
+          localStorage.removeItem("oasis-lamp-name");
+        } catch (_) {}
+      };
+      const keysEvent = (detail) => dispatchEvent(new CustomEvent("oasis-keys", { detail }));
+      $("file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          let homes = [];
+          try {
+            homes = readHomes(JSON.parse(await f.text()));
+          } catch (_) {}
+          keysEvent({ reading: true });
+          e.target.value = ""; // so the same file can be chosen again
+          if (!homes.length) throw Error("That file has no lamp keys.");
+          let pick = { home: homes[0], addr: null };
+          if (homes.length > 1 || lampsOf(homes[0]).length > 1) pick = await askLamp(homes);
+          if (!pick) return; // cancelled: nothing was saved or changed
+          if (!SIM()) await handBack(true); // the open connection belongs to the old keys
+          if (!mesh || mesh.meshUUID !== pick.home.meshUUID) forgetName(); // that lamp is in another home
+          loadMesh(pick.home, true);
+          if (pick.addr != null) setLamp(pick.addr);
+          showLampName();
+          keysEvent({ ok: true });
         } catch (err) {
           log("Could not read keys:", err.message);
+          $("meshinfo").textContent = err.message + (mesh ? " Still using the saved keys." : "");
+          keysEvent({ error: err.message });
         }
+      };
+      function loadMesh(m, save) {
+        wrongNet = false;
+        mesh = m;
+        NET = MESH.hex(key0(mesh.netKeys));
+        APP = MESH.hex(key0(mesh.appKeys));
+        const nodes = lampsOf(mesh);
+        const groups = mesh.groups || [];
+        const t = $("target");
+        t.innerHTML = "";
+        groups.forEach((g) =>
+          t.add(
+            new Option("Room: " + (g.name || g.address) + " (" + g.address + ")", parseAddr(g.address)),
+          ),
+        );
+        nodes.forEach((n) =>
+          t.add(
+            new Option(
+              "Lamp: " + (n.name || n.unicastAddress) + " (" + n.unicastAddress + ")",
+              parseAddr(n.unicastAddress),
+            ),
+          ),
+        );
+        t.add(new Option("All lamps (FFFF)", 0xffff));
+        const addr = chosenLamp(mesh);
+        if (addr != null) t.value = addr;
+        pickSender();
+        $("meshinfo").textContent =
+          `Mesh "${mesh.meshName || ""}": ${nodes.length} lamp(s), ${groups.length} room(s). Sender 0x${SRC.toString(16)}, next seq ${seqNext}.`;
+        $("connect").disabled = false;
+        $("managekeys").disabled = false;
+        if (save) {
+          sset("oasis-keys", JSON.stringify({ meshes: [slimMesh(mesh)] }));
+          log("Keys loaded and saved on this computer.");
+        } else log("Keys loaded from this computer.");
       }
       (() => {
         const k = sget("oasis-keys");
         if (k) {
           try {
-            loadMesh(JSON.parse(k), false);
-          } catch (_) {}
+            const homes = readHomes(JSON.parse(k));
+            if (homes.length) loadMesh(homes[0], false);
+          } catch (err) {
+            log("Could not read keys:", err.message);
+          }
         }
       })();
+      // Removes the keys, the remembered lamp and the lamp choice. The message counter (oasis-music:<network id>)
+      // stays: without it the lamp would ignore us as a replay if the same keys are added again.
+      async function removeKeys() {
+        ["oasis-keys", "oasis-lamp-name", "oasis-target"].forEach((k) => {
+          try {
+            localStorage.removeItem(k);
+          } catch (_) {}
+        });
+        if (!SIM()) await handBack(true);
+        mesh = NET = APP = IV = SRC = seqKey = null;
+        wrongNet = false;
+        $("target").innerHTML = "";
+        $("meshinfo").textContent = "Saved keys removed.";
+        $("connect").disabled = true;
+        $("managekeys").disabled = true;
+        showLampName();
+        log("Saved keys removed from this browser.");
+        keysEvent({ removed: true });
+      }
+      // ---- the keys dialog ----
+      const DLG = $("keys-dlg");
+      let dlgDone = null;
+      function dlgClose(v) {
+        const f = dlgDone;
+        dlgDone = null;
+        if (DLG.open) DLG.close();
+        if (f) f(v);
+      }
+      DLG.addEventListener("cancel", () => dlgClose(null)); // Esc
+      $("k-cancel").onclick = () => dlgClose(null);
+      function dlgOpen(o) {
+        dlgClose(null);
+        $("k-title").textContent = o.title;
+        $("k-text").textContent = o.text;
+        $("k-ok").textContent = o.ok;
+        $("k-homerow").hidden = !o.home;
+        $("k-lamprow").hidden = !o.lamp;
+        $("k-file").hidden = $("k-remove").hidden = !o.manage;
+        $("k-ok").onclick = o.onOk;
+        DLG.showModal();
+        return new Promise((res) => (dlgDone = res));
+      }
+      function fillLamps(m) {
+        const s = $("k-lamp"),
+          addr = chosenLamp(m);
+        s.innerHTML = "";
+        lampsOf(m).forEach((n) => s.add(new Option(lampLabel(n), parseAddr(n.unicastAddress))));
+        if (addr != null) s.value = addr;
+        s.disabled = !s.options.length;
+        if (s.disabled) s.add(new Option("No lamps found in this home", ""));
+      }
+      const pickedLamp = () => ($("k-lamp").value ? +$("k-lamp").value : null);
+      // a new file: choose before anything is saved. Resolves to {home, addr}, or null when cancelled.
+      function askLamp(homes) {
+        const s = $("k-home");
+        s.innerHTML = "";
+        homes.forEach((m, i) => {
+          const same = homes.filter((x) => homeName(x) === homeName(m)).length > 1;
+          const n = lampsOf(m).length;
+          s.add(
+            new Option(
+              homeName(m) +
+                (same ? " · " + String(m.meshUUID).slice(-4) : "") +
+                ` (${n} ${n === 1 ? "lamp" : "lamps"})`,
+              i,
+            ),
+          );
+        });
+        const first = homes.findIndex((m) => lampsOf(m).length);
+        s.value = Math.max(0, first);
+        s.onchange = () => fillLamps(homes[+s.value]);
+        s.onchange();
+        const many = homes.length > 1;
+        return dlgOpen({
+          title: many ? "Which home and lamp?" : "Which lamp?",
+          text: many
+            ? "Your key file has more than one home. Only the one you choose is saved."
+            : "Choose the lamp this page should control.",
+          ok: "Use this lamp",
+          home: many,
+          lamp: true,
+          onOk: () => dlgClose({ home: homes[+s.value], addr: pickedLamp() }),
+        });
+      }
+      // saved keys: change the lamp, replace the file, or remove the keys
+      function manageKeys() {
+        if (!mesh) return Promise.resolve(null);
+        const many = lampsOf(mesh).length > 1;
+        fillLamps(mesh);
+        return dlgOpen({
+          title: many ? "Lamp and saved keys" : "Saved keys",
+          text: `Keys for “${homeName(mesh)}” are saved in this browser.`,
+          ok: many ? "Use this lamp" : "Done",
+          lamp: many,
+          manage: true,
+          onOk: () => {
+            const addr = many ? pickedLamp() : null;
+            if (addr != null) {
+              setLamp(addr);
+              showLampName();
+            }
+            dlgClose(addr);
+          },
+        });
+      }
+      $("managekeys").onclick = manageKeys;
+      $("k-file").onclick = () => {
+        dlgClose(null);
+        $("file").click();
+      };
+      $("k-remove").onclick = () => {
+        dlgOpen({
+          title: "Remove saved keys?",
+          text: "This page can't control your lamp until you choose your key file again. Your key file and the Oasis app are not affected.",
+          ok: "Remove keys",
+          onOk: async () => {
+            dlgClose(null);
+            await removeKeys();
+          },
+        });
+      };
+      // what the commands go to, in the owner's words. Several lamps: the Bluetooth name is only the gateway.
+      function targetName() {
+        const o = $("target").selectedOptions[0];
+        if (!mesh || lampsOf(mesh).length < 2 || !o) return (dev && dev.name) || "your lamp";
+        return o.text.replace(/^(Lamp|Room): /, "").replace(/ \([^()]*\)$/, "");
+      }
+      $("target").onchange = (e) => {
+        const a = +e.target.value;
+        if (mesh && lampsOf(mesh).some((n) => parseAddr(n.unicastAddress) === a))
+          sset("oasis-target", JSON.stringify({ mesh: mesh.meshUUID, addr: a }));
+      };
       function pickSender() {
         seqKey = "oasis-music:" + mesh.meshUUID;
         const saved = JSON.parse(sget(seqKey) || "null");
@@ -2103,7 +2437,13 @@ const MESH = (() => {
         const f = $("forgetlamp");
         if (f) f.disabled = !n;
         const h = document.getElementById("h-lamp");
-        if (h) h.textContent = n ? "Pick " + n + " in the list." : "Pick your lamp (OASIS_…) in the list.";
+        const picked = mesh && lampsOf(mesh).length > 1 && chosenLamp(mesh) != null;
+        if (h)
+          h.textContent =
+            (n ? "Pick " + n + " in the list." : "Pick your lamp (OASIS_…) in the list.") +
+            (picked ? " Controls " + targetName() + "." : "");
+        const mk = document.getElementById("c-managekeys");
+        if (mk) mk.style.display = mesh ? "" : "none";
         const any = document.getElementById("c-anylamp");
         if (any) any.style.display = n ? "" : "none";
       }
@@ -2295,7 +2635,7 @@ const MESH = (() => {
         if ((kind === "sent" || kind === "simulated") && typeof ORG !== "undefined" && ORG.on)
           ORG.real.push(performance.now());
         REC.push([Date.now(), kind, detail]);
-        SHIP.push(JSON.stringify({ t: new Date().toISOString(), k: kind, m: String(detail) }));
+        ship({ t: new Date().toISOString(), k: kind, m: String(detail) });
         if (REC.length > 20000) REC.shift();
       }
       function describe(a) {
@@ -4030,7 +4370,6 @@ registerProcessor('oasis-tap',T);`;
           return new Promise(() => {});
         });
       }
-      let shipOk = location.protocol.startsWith("http");
       function snapshot() {
         return JSON.stringify({
           t: new Date().toISOString(),
@@ -4102,20 +4441,18 @@ registerProcessor('oasis-tap',T);`;
       setInterval(() => {
         if (!stream) return;
         const lum = VL.cur ? Math.round((VL.cur[0] * 0.3 + VL.cur[1] * 0.59 + VL.cur[2] * 0.11) / 2.55) : 0;
-        SHIP.push(
-          JSON.stringify({
-            t: new Date().toISOString(),
-            k: "env",
-            rms: +slowE.toFixed(4),
-            sec: section,
-            secE: +(typeof longE !== "undefined" ? (longE / Math.max(peakE, 1e-6)).toFixed(2) : 0),
-            beats: beatCount - envLastBeats,
-            bpm: +$("bpm").value,
-            lamp: VL.cur ? VL.cur.map((v) => v | 0).join(",") : "",
-            lum,
-            silent,
-          }),
-        );
+        ship({
+          t: new Date().toISOString(),
+          k: "env",
+          rms: +slowE.toFixed(4),
+          sec: section,
+          secE: +(typeof longE !== "undefined" ? (longE / Math.max(peakE, 1e-6)).toFixed(2) : 0),
+          beats: beatCount - envLastBeats,
+          bpm: +$("bpm").value,
+          lamp: VL.cur ? VL.cur.map((v) => v | 0).join(",") : "",
+          lum,
+          silent,
+        });
         envLastBeats = beatCount;
       }, 500);
       let snapN = 0;
@@ -4128,11 +4465,12 @@ registerProcessor('oasis-tap',T);`;
           const r = await fetch("/log", { method: "POST", body });
           if (!r.ok) {
             shipOk = false;
+            SHIP.length = 0;
             console.warn("log shipping off", r.status);
-            document.title = "Oasis (no log server)";
           }
         } catch (_) {
           shipOk = false;
+          SHIP.length = 0;
         }
       }, 1000);
       if (!navigator.bluetooth)
@@ -4157,6 +4495,7 @@ registerProcessor('oasis-tap',T);`;
         }
         el("s-adv").onclick = () => setUI("pro");
         el("back-simple").onclick = () => setUI("simple");
+        el("s-about").onclick = () => el("about-dlg").showModal();
         let saved = "simple";
         try {
           saved = localStorage.getItem("oasis-ui") || "simple";
@@ -4207,6 +4546,11 @@ registerProcessor('oasis-tap',T);`;
         if (!CAN_BT)
           el("w-hint").textContent =
             "This browser has no Bluetooth, so this is a preview on the on-screen lamp. To control a real lamp, open the page in Chrome or Edge on a computer.";
+        else if (!NET) el("w-hint").textContent = "To connect, you need Chrome or Edge on a computer and your lamp key file.";
+        if (!CAN_BT) {
+          document.querySelector("[data-go]").textContent = "Preview without a lamp";
+          el("w-preview").style.display = "none";
+        }
         /* phones cannot share a tab's audio, so there is no Music mode to offer there */
         root.classList.toggle("nomusic", !CAN_TAB);
         let afterLamp = null; // the mode Connect was pressed in; null = home()
@@ -4216,12 +4560,20 @@ registerProcessor('oasis-tap',T);`;
           el("e-keys").textContent = "";
           $("file").click();
         };
-        $("file").addEventListener("change", () =>
-          setTimeout(() => {
-            if (NET) show("lamp");
-            else el("e-keys").textContent = "That file has no lamp keys.";
-          }, 350),
-        );
+        el("c-managekeys").onclick = () => manageKeys();
+        addEventListener("oasis-keys", ({ detail: d }) => {
+          el("e-lamp").textContent = el("e-keys").textContent = "";
+          if (d.reading) return;
+          if (d.removed) {
+            manTimer(0);
+            if (cur === "lamp") show("keys");
+          } else if (d.ok) {
+            if (cur === "keys") show("lamp");
+          } else {
+            if (cur === "lamp") show("keys");
+            el("e-keys").textContent = d.error;
+          }
+        });
         el("c-lamp").onclick = async () => {
           const b = el("c-lamp");
           el("e-lamp").textContent = "";
@@ -4230,13 +4582,17 @@ registerProcessor('oasis-tap',T);`;
               "This browser can't use Bluetooth. Open the page in Chrome or Edge on a computer.";
             return;
           }
+          /* several lamps and none chosen yet: ask, instead of quietly driving the first one */
+          if (mesh && lampsOf(mesh).length > 1 && chosenLamp(mesh) == null && (await manageKeys()) == null) return;
           b.classList.add("busy");
           b.textContent = "Connecting…";
           el("s-stage").classList.add("pulse");
           try {
             const t = $("target");
-            const o = [...t.options].find((o) => o.text.startsWith("Lamp:"));
-            if (o) t.value = o.value;
+            const o = [...t.options].find((o) => o.text.startsWith("Lamp:")),
+              addr = chosenLamp(mesh);
+            if (addr != null) t.value = addr;
+            else if (o) t.value = o.value;
           } catch (_) {}
           await $("connect").onclick();
           el("s-stage").classList.remove("pulse");
@@ -4627,12 +4983,12 @@ registerProcessor('oasis-tap',T);`;
         let manConnShown = "";
         function manConn() {
           const real = !SIM(),
-            key = real ? "on:" + ((dev && dev.name) || "") : CAN_BT ? "off" : "nobt";
+            key = real ? "on:" + targetName() : CAN_BT ? "off" : "nobt";
           if (key === manConnShown) return;
           manConnShown = key;
           document.querySelectorAll(".conn").forEach((p) => {
             p.textContent = real
-              ? "Controlling " + ((dev && dev.name) || "your lamp") + "."
+              ? "Controlling " + targetName() + "."
               : CAN_BT
                 ? "Preview only: no lamp connected. "
                 : "Preview only: this browser has no Bluetooth.";
