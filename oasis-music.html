@@ -609,7 +609,7 @@
         position: absolute;
         bottom: 20px;
         left: 24px;
-        max-width: calc(100% - 170px);
+        max-width: min(400px, calc(100% - 170px));
         color: rgba(23, 21, 20, 0.4);
         font:
           400 12px/1.4 "DM Sans",
@@ -763,12 +763,6 @@
         background: #171514;
         border-color: #171514;
         color: #faf8f2;
-      }
-      .m-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-left: -10px;
       }
       @media (max-width: 820px) {
         #simple.manual #s-stage {
@@ -957,7 +951,7 @@
           left: 16px;
           bottom: 12px;
           font-size: 11px;
-          max-width: calc(100% - 110px);
+          max-width: calc(100% - 140px);
         }
         #s-adv {
           right: 16px;
@@ -1014,6 +1008,229 @@
       .hint:empty {
         display: none;
       }
+      /* ---- lamp screen: Colour | Music switch on top, controls beside the lamp, timer row below ---- */
+      #s-mode {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(23, 21, 20, 0.08);
+        transition: opacity 0.5s;
+      }
+      #simple.lampscr #s-mode {
+        display: flex;
+      }
+      #simple.nomusic #s-mode {
+        display: none;
+      }
+      #s-mode button {
+        background: none;
+        border: 0;
+        margin: 0;
+        height: 40px;
+        min-width: 112px;
+        border-radius: 999px;
+        color: #5f5a55;
+        font:
+          500 16px "DM Sans",
+          system-ui;
+        cursor: pointer;
+      }
+      #s-mode button[aria-pressed="true"] {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 1px 5px rgba(23, 21, 20, 0.16);
+      }
+      #simple.lampscr #s-prog {
+        opacity: 0;
+      }
+      #simple.lampscr:not(.live) #s-stage {
+        left: 31%;
+        top: 45%;
+        width: min(62vh, 44vw, 600px);
+        height: min(62vh, 44vw, 600px);
+      }
+      #simple.lampscr #s-manual {
+        top: 46%;
+      }
+      #simple.lampscr .st:not(#s-sound) {
+        display: none;
+      }
+      #simple.lampscr #s-panel {
+        left: 57%;
+        right: auto;
+        top: 46%;
+        width: min(340px, 38vw);
+      }
+      #simple #s-sound {
+        left: 0;
+        width: 100%;
+        text-align: left;
+        transform: translateY(calc(-50% + 24px));
+      }
+      #simple #s-sound.in {
+        transform: translateY(-50%);
+      }
+      #simple #s-sound h1 {
+        font-weight: 700;
+        font-size: 34px;
+        letter-spacing: -0.035em;
+        margin: 0 0 6px;
+      }
+      #simple #s-sound p {
+        font-size: 16px;
+        max-width: none;
+        margin: 0;
+      }
+      #simple #s-sound p.conn {
+        font-size: 14px;
+        color: #75706a;
+        margin: 0 0 16px;
+      }
+      #simple.lampscr #s-chip {
+        margin: 0;
+      }
+      #s-budget:empty {
+        display: none;
+      }
+      /* the no-Bluetooth note needs room above the footer */
+      @media (min-width: 821px) and (min-height: 761px) {
+        #simple.nobt.welcome #s-panel {
+          top: 53%;
+        }
+      }
+      .conn .link {
+        font-size: 14px;
+        padding: 0;
+        text-decoration: underline;
+      }
+      #simple #s-sound .acts {
+        align-items: flex-start;
+        margin-top: 22px;
+      }
+      #s-bar {
+        position: absolute;
+        left: 50%;
+        bottom: 52px;
+        transform: translateX(-50%);
+        display: none;
+        align-items: center;
+        gap: 14px;
+        white-space: nowrap;
+        transition: opacity 0.5s;
+      }
+      #simple.lampscr #s-bar {
+        display: flex;
+      }
+      #s-bar .m-lab {
+        width: auto;
+      }
+      #s-bar .m-chips {
+        flex-wrap: nowrap;
+      }
+      #s-bar .link {
+        font-size: 14px;
+        padding: 6px 4px;
+      }
+      #m-tstate {
+        font:
+          400 14px "DM Sans",
+          system-ui;
+        color: #75706a;
+        font-variant-numeric: tabular-nums;
+      }
+      /* music playing: the lamp fills the screen, controls fade out until the mouse moves */
+      #simple.lampscr.live #s-stage {
+        top: 43%;
+        width: min(78vh, 92vw, 940px);
+        height: min(78vh, 92vw, 940px);
+      }
+      #simple.lampscr #s-hud {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        bottom: 100px;
+      }
+      #simple.lampscr.live #s-hud {
+        transition: opacity 0.5s;
+      }
+      #s-adv {
+        transition: opacity 0.5s;
+      }
+      #simple.live.idle {
+        cursor: none;
+      }
+      #simple.live.idle #s-mode,
+      #simple.live.idle #s-hud,
+      #simple.live.idle #s-bar,
+      #simple.live.idle #s-adv {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (max-width: 820px) {
+        #simple.lampscr:not(.live) #s-stage {
+          left: 50%;
+          top: 20%;
+          width: min(170px, 22vh);
+          height: min(170px, 22vh);
+        }
+        #simple.nomusic.lampscr:not(.live) #s-stage {
+          top: 14%;
+        }
+        #simple.lampscr #s-manual {
+          top: 31%;
+          max-height: calc(69% - 118px);
+        }
+        #simple.nomusic.lampscr #s-manual {
+          top: 25%;
+          max-height: calc(75% - 118px);
+        }
+        #simple.lampscr #s-panel {
+          left: 50%;
+          width: min(340px, 90vw);
+          margin-left: calc(min(340px, 90vw) / -2);
+        }
+        #simple #s-sound {
+          text-align: center;
+        }
+        #simple #s-sound .acts {
+          align-items: center;
+        }
+        #s-mode {
+          top: 12px;
+        }
+        #s-mode button {
+          height: 34px;
+        }
+        #s-bar {
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 4px 12px;
+          width: 96vw;
+          bottom: 48px;
+        }
+        #simple.lampscr #s-adv {
+          bottom: 12px;
+        }
+        #s-bar .m-chips {
+          gap: 5px;
+        }
+        #s-bar .chip {
+          height: 32px;
+          padding: 0 9px;
+          font-size: 13px;
+        }
+        #simple.lampscr #s-foot {
+          display: none;
+        }
+        #simple.lampscr #s-hud {
+          bottom: 132px;
+        }
+      }
       /* Advanced (pro) gets a way back */
       #back-simple {
         position: fixed;
@@ -1040,7 +1257,7 @@
     <button id="back-simple">← Simple view</button>
     <div id="simple" class="welcome">
       <div id="s-wash"></div>
-      <div id="s-prog"><i></i><i></i><i></i></div>
+      <div id="s-prog"><i></i><i></i></div>
       <div id="s-stage">
         <div id="orb"></div>
         <div id="amb" class="amb">
@@ -1092,18 +1309,18 @@
           </div>
         </section>
         <section class="st" id="s-sound">
-          <h1>Pick your music</h1>
+          <h1>Sync to music</h1>
+          <p class="conn"></p>
           <p>Choose the tab that's playing and turn on Share tab audio.</p>
           <div class="acts">
             <button class="cta" id="c-sound">Choose what's playing</button>
             <div class="err" id="e-sound"></div>
-            <button class="link" id="c-manual">Or pick a colour yourself</button>
           </div>
         </section>
       </div>
       <div id="s-manual">
         <h2>Pick a colour</h2>
-        <p id="m-conn"></p>
+        <p id="m-conn" class="conn"></p>
         <div id="m-wheel" tabindex="0" role="slider" aria-label="Colour: angle is the hue, distance from the centre is how strong it is">
           <div id="m-dot"></div>
         </div>
@@ -1116,30 +1333,27 @@
           <span class="m-lab">Light</span>
           <button class="chip" id="m-power">Turn off</button>
         </div>
-        <div class="m-row top">
-          <span class="m-lab">Turn off in</span>
-          <div class="m-chips" id="m-timer">
-            <button class="chip" data-min="5">5 min</button><button class="chip" data-min="15">15 min</button
-            ><button class="chip" data-min="30">30 min</button><button class="chip" data-min="60">1 hour</button
-            ><button class="chip" data-min="120">2 hours</button>
-          </div>
-        </div>
-        <p id="m-tstate">
-          <span id="m-tleft"></span> <button class="link" id="m-tcancel" style="display: none">Cancel</button>
-        </p>
-        <div class="m-links">
-          <button class="link" id="m-music">Sync to music</button>
-          <button class="link" id="m-handback" title="Back to white and disconnect, so the Oasis app works again">Back to Oasis app</button>
-        </div>
+      </div>
+      <!-- one lamp screen, two modes -->
+      <div id="s-mode" role="group" aria-label="Mode">
+        <button id="sw-c" aria-pressed="true">Colour</button><button id="sw-m" aria-pressed="false">Music</button>
       </div>
       <div id="s-hud">
         <div id="s-chip"><span id="s-stat">Listening</span><span id="s-budget"></span></div>
-        <div class="row">
-          <button class="pill2" id="c-organ" title="Preview a 3-lamp light organ">Lamps · 1</button
-          ><button class="pill2" id="c-handback" title="Back to white and disconnect, so the Oasis app works again">Back to Oasis app</button
-          ><button class="pill2" id="c-tomanual" title="Stop the music show and choose a colour yourself">Pick a colour</button
-          ><button class="pill2" id="c-restart">Start over</button>
+        <button class="pill2" id="c-stop">Stop music</button>
+      </div>
+      <!-- about the lamp, not the mode: stays put when you switch -->
+      <div id="s-bar">
+        <span class="m-lab">Turn off in</span>
+        <div class="m-chips" id="m-timer">
+          <button class="chip" data-min="5">5 min</button><button class="chip" data-min="15">15 min</button
+          ><button class="chip" data-min="30">30 min</button><button class="chip" data-min="60">1 h</button
+          ><button class="chip" data-min="120">2 h</button>
         </div>
+        <span id="m-tstate"
+          ><span id="m-tleft"></span> <button class="link" id="m-tcancel" style="display: none">Cancel</button></span
+        >
+        <button class="link" id="m-handback" title="Back to white and disconnect, so the Oasis app works again">Back to Oasis app</button>
       </div>
       <div id="s-foot">
         Unofficial project, not made by Oasis. Flashing light: not recommended for people with photosensitive epilepsy.
@@ -1269,6 +1483,7 @@
               </select></label
             >
             <button class="s" id="preset15">Auto (any song)</button>
+            <button class="s" id="c-organ" title="Preview a 3-lamp light organ on the live music screen">Lamps · 1</button>
           </div>
           <div class="row" style="margin-top: 6px">
             <button id="tap" style="min-width: 150px">TAP on the beat</button
@@ -1731,7 +1946,7 @@ const MESH = (() => {
           }
         }
       };
-      const PAGE_VERSION = "20261220-1435";
+      const PAGE_VERSION = "20261224-1625";
       const $ = (id) => document.getElementById(id);
       const SHIP = [];
       const log = (...a) => {
@@ -3962,33 +4177,41 @@ registerProcessor('oasis-tap',T);`;
           root.classList.toggle("live", name === "live");
           root.classList.toggle("welcome", name === "welcome");
           root.classList.toggle("manual", name === "manual");
-          if (was === "manual") manLeave();
+          const music = name === "sound" || name === "live";
+          root.classList.toggle("lampscr", music || name === "manual");
+          if (music || name === "manual") {
+            sset("oasis-mode", music ? "music" : "colour"); /* open here next time */
+            el("sw-c").setAttribute("aria-pressed", !music);
+            el("sw-m").setAttribute("aria-pressed", music);
+          }
+          wake();
           if (name === "manual") manEnter();
-          const idx = { keys: 0, lamp: 1, sound: 2, live: 3 }[name];
+          const idx = { keys: 0, lamp: 1 }[name];
           [...el("s-prog").children].forEach((d, i) => d.classList.toggle("on", idx != null && i <= idx));
           if (typeof rec === "function") rec("ui-step", name);
+        }
+        let idleT = 0;
+        function wake() {
+          root.classList.remove("idle");
+          clearTimeout(idleT);
+          if (cur === "live") idleT = setTimeout(() => root.classList.add("idle"), 3500);
         }
         window.__simpleShow = show;
         /* what this browser can do: Bluetooth reaches the lamp, tab-audio sharing feeds the music sync */
         const CAN_BT = !!navigator.bluetooth,
           CAN_TAB = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-        const after = () => (!CAN_BT ? "sound" : !NET ? "keys" : SIM() ? "lamp" : "sound");
+        /* the lamp screen, in the mode used last; Colour the first time, because it works at once */
+        const home = () => (CAN_TAB && sget("oasis-mode") === "music" ? "sound" : "manual");
+        const after = () => (!CAN_BT ? home() : !NET ? "keys" : SIM() ? "lamp" : home());
+        root.classList.toggle("nobt", !CAN_BT);
         if (!CAN_BT)
           el("w-hint").textContent =
             "This browser has no Bluetooth, so this is a preview on the on-screen lamp. To control a real lamp, open the page in Chrome or Edge on a computer.";
-        if (!CAN_TAB) {
-          /* phones cannot share a tab's audio: the colour screen is the thing to do here */
-          el("s-sound").querySelector("h1").textContent = "Pick a colour";
-          el("s-sound").querySelector("p").textContent =
-            "Syncing to music needs Chrome on a computer. On this device you can set the colour and brightness yourself.";
-          el("c-sound").style.display = "none";
-          el("c-manual").className = "cta";
-          el("c-manual").textContent = "Pick a colour";
-          el("m-music").style.display = "none";
-        }
-        let afterLamp = "sound"; // where to go once the lamp is connected ("manual" when Connect was pressed on the colour screen)
+        /* phones cannot share a tab's audio, so there is no Music mode to offer there */
+        root.classList.toggle("nomusic", !CAN_TAB);
+        let afterLamp = null; // the mode Connect was pressed in; null = home()
         document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => show(after())));
-        document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => show(b.dataset.skip)));
+        document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => show(home())));
         el("c-keys").onclick = () => {
           el("e-keys").textContent = "";
           $("file").click();
@@ -4020,8 +4243,8 @@ registerProcessor('oasis-tap',T);`;
           b.classList.remove("busy");
           b.textContent = "Connect";
           if (!SIM()) {
-            const to = afterLamp;
-            afterLamp = "sound";
+            const to = afterLamp || home();
+            afterLamp = null;
             setTimeout(() => show(to), 1500);
           }
           else if (wrongNet) {
@@ -4046,24 +4269,29 @@ registerProcessor('oasis-tap',T);`;
           } catch (_) {}
           await startAudio("tab");
           b.classList.remove("busy");
-          if (stream) show("live");
-          else el("e-sound").textContent = "Choose the music tab and keep “Share tab audio” on.";
+          if (stream) {
+            if (!MAN.on) {
+              MAN.on = true; /* it was switched off in Colour: the show needs it on */
+              await sendWait(MESH.cmd.power(true));
+            }
+            show("live");
+          } else el("e-sound").textContent = "Choose the music tab and keep “Share tab audio” on.";
         };
 
         $("engine").onchange = () => setEngine($("engine").value);
         el("c-organ").onclick = () => setOrgan(!ORG.on);
         setOrgan(sget("oasis-organ") === "1");
         setEngine(sget("oasis-engine3") || "hybrid", true);
-        el("c-handback").onclick = async () => {
-          const b = el("c-handback");
-          b.textContent = "…";
-          await handBack(true);
-          b.textContent = SIM() ? "Done" : "Back to Oasis app";
-        };
-        el("c-restart").onclick = () => {
+        el("c-stop").onclick = () => {
           stopMusic();
-          show("welcome");
+          show("sound");
         };
+        el("sw-c").onclick = () => show("manual");
+        el("sw-m").onclick = () => {
+          if (cur === "manual") show("sound");
+        };
+        /* while music plays, hide the controls after 3.5 s without a mouse move, touch or key */
+        ["pointermove", "pointerdown", "keydown"].forEach((t) => addEventListener(t, () => wake(), { passive: true }));
         // ---- render the Ambient from the shared virtual-lamp state ----
         const WASH = el("s-wash"),
           LIGHT = el("s-light"),
@@ -4093,7 +4321,7 @@ registerProcessor('oasis-tap',T);`;
           POOL.style.opacity = (0.8 * k).toFixed(2);
           // coloured light on the wall/room around the lamp (multiply = how coloured light tints a pale wall)
           const live = cur === "live",
-            man = cur === "manual",
+            man = cur === "manual" || cur === "sound",
             cy = live ? 47 : 30;
           const wl = mix([255, 255, 255], hue, Math.min(1, (live ? 0.9 : 0.75) * k + 0.05));
           const fr = el("amb-img").getBoundingClientRect(),
@@ -4150,6 +4378,7 @@ registerProcessor('oasis-tap',T);`;
             }
           } else if (el("s-budget").textContent) el("s-budget").textContent = "";
           if (man) manConn();
+          if (cur === "live" && !stream) show("sound"); /* sharing was stopped from Chrome's own bar */
           if (cur === "live") {
             const quiet = typeof silent !== "undefined" && silent;
             const sec = typeof section !== "undefined" ? section : "";
@@ -4350,6 +4579,11 @@ registerProcessor('oasis-tap',T);`;
           manUI();
           manTimerUI();
           rec("manual-timer", "fired");
+          if (stream) {
+            stopMusic();
+            if (cur === "live") show("sound");
+            await sleep(600); /* let the show's last step finish first */
+          }
           while (MAN.busy) await sleep(20);
           MAN.busy = true;
           try {
@@ -4396,25 +4630,22 @@ registerProcessor('oasis-tap',T);`;
             key = real ? "on:" + ((dev && dev.name) || "") : CAN_BT ? "off" : "nobt";
           if (key === manConnShown) return;
           manConnShown = key;
-          const p = el("m-conn");
-          p.textContent = "";
-          if (real) {
-            p.textContent = "Controlling " + ((dev && dev.name) || "your lamp") + ".";
-            return;
-          }
-          if (!CAN_BT) {
-            p.textContent = "Preview only: this browser has no Bluetooth.";
-            return;
-          }
-          p.append("Preview only: no lamp connected. ");
-          const b = document.createElement("button");
-          b.className = "link";
-          b.textContent = "Connect";
-          b.onclick = () => {
-            afterLamp = "manual";
-            show(NET ? "lamp" : "keys");
-          };
-          p.append(b);
+          document.querySelectorAll(".conn").forEach((p) => {
+            p.textContent = real
+              ? "Controlling " + ((dev && dev.name) || "your lamp") + "."
+              : CAN_BT
+                ? "Preview only: no lamp connected. "
+                : "Preview only: this browser has no Bluetooth.";
+            if (real || !CAN_BT) return;
+            const b = document.createElement("button");
+            b.className = "link";
+            b.textContent = "Connect";
+            b.onclick = () => {
+              afterLamp = cur;
+              show(NET ? "lamp" : "keys");
+            };
+            p.append(b);
+          });
         }
         function manEnter() {
           const wasPlaying = !!stream;
@@ -4436,16 +4667,14 @@ registerProcessor('oasis-tap',T);`;
               }
             }, 900);
         }
-        function manLeave() {
-          manTimer(0); /* the timer belongs to this screen */
-        }
-        el("c-manual").onclick = () => show("manual");
-        el("c-tomanual").onclick = () => show("manual");
-        el("m-music").onclick = () => show("sound");
         el("m-handback").onclick = async () => {
           const b = el("m-handback");
           b.textContent = "…";
           manTimer(0);
+          if (cur === "live") {
+            stopMusic();
+            show("sound");
+          }
           await handBack(true);
           b.textContent = "Back to Oasis app";
         };
