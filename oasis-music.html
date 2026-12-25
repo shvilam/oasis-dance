@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Oasis Dance: music sync for Oasis Ambient lamps</title>
-    <meta name="description" content="Make an Oasis Ambient lamp follow your music, straight from Chrome over Bluetooth. Pick colours, set a timer, or try it on screen without a lamp. Free and unofficial." />
+    <title>Oasis Dance: sync your Oasis Ambient lamp to music</title>
+    <meta name="description" content="Sync an Oasis Ambient lamp (heyoasis.com) to your music, from Chrome over Bluetooth. Pick a color, set a timer or try it without a lamp. Unofficial." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Oasis Dance: music sync for Oasis Ambient lamps" />
-    <meta property="og:description" content="Make an Oasis Ambient lamp follow your music, straight from Chrome over Bluetooth. Pick colours, set a timer, or try it on screen without a lamp. Free and unofficial." />
+    <meta property="og:title" content="Oasis Dance: sync your Oasis Ambient lamp to music" />
+    <meta property="og:description" content="Sync an Oasis Ambient lamp (heyoasis.com) to your music, from Chrome over Bluetooth. Pick a color, set a timer or try it without a lamp. Unofficial." />
     <meta property="og:url" content="https://shvilam.github.io/oasis-dance/oasis-music.html" />
     <meta property="og:image" content="https://shvilam.github.io/oasis-dance/preview.png" />
     <meta property="og:image:width" content="1200" />
@@ -1398,7 +1398,7 @@
       <div id="s-panel">
         <section class="st" id="s-welcome">
           <h1>Oasis Dance</h1>
-          <p>Makes your light dance<br />to your music</p>
+          <p>Makes your Oasis Ambient lamp<br />dance to your music</p>
           <div class="acts">
             <button class="cta" data-go>Connect my lamp</button>
             <button class="link" id="w-preview" data-skip>Preview without a lamp</button>
@@ -1438,9 +1438,9 @@
         </section>
       </div>
       <div id="s-manual">
-        <h2>Pick a colour</h2>
+        <h2>Pick a color</h2>
         <p id="m-conn" class="conn"></p>
-        <div id="m-wheel" tabindex="0" role="slider" aria-label="Colour: angle is the hue, distance from the centre is how strong it is">
+        <div id="m-wheel" tabindex="0" role="slider" aria-label="Color: angle is the hue, distance from the center is how strong it is">
           <div id="m-dot"></div>
         </div>
         <div class="m-row">
@@ -1455,7 +1455,7 @@
       </div>
       <!-- one lamp screen, two modes -->
       <div id="s-mode" role="group" aria-label="Mode">
-        <button id="sw-c" aria-pressed="true">Colour</button><button id="sw-m" aria-pressed="false">Music</button>
+        <button id="sw-c" aria-pressed="true">Color</button><button id="sw-m" aria-pressed="false">Music</button>
       </div>
       <div id="s-hud">
         <div id="s-chip"><span id="s-stat">Listening</span><span id="s-budget"></span></div>
@@ -1495,8 +1495,8 @@
     <dialog id="about-dlg" aria-labelledby="a-title">
       <h2 id="a-title">About Oasis Dance</h2>
       <p>
-        A free hobby project that makes an Oasis Ambient lamp follow your music. It is unofficial, and not affiliated with
-        Oasis or Mixtiles.
+        A free, independent project that makes an Oasis Ambient lamp, the one from heyoasis.com, follow your music. It is
+        unofficial, and not affiliated with Oasis or Mixtiles.
       </p>
       <h3>What you need</h3>
       <p>
@@ -1581,11 +1581,11 @@
                   SHOW (wow): reads the song — calm / groove / peak / strobe on drops
                 </option>
                 <option value="steps" selected>
-                  Beat steps: new colour + full brightness, then dim (like the test)
+                  Beat steps: new color + full brightness, then dim (like the test)
                 </option>
                 <option value="flash">Flash on beat (Light Blink, sharp)</option>
-                <option value="color">Colour on beat + level</option>
-                <option value="pulse">Brightness pulse (keeps colour)</option>
+                <option value="color">Color on beat + level</option>
+                <option value="pulse">Brightness pulse (keeps color)</option>
                 <option value="hue">Slow hue drift + beat flash</option>
               </select></label
             >
@@ -1678,10 +1678,10 @@
             <label
               >Command
               <select id="tcmd">
-                <option value="rgbbri">Colour + brightness (2 msgs)</option>
-                <option value="rgb">Colour only (1 msg)</option>
+                <option value="rgbbri">Color + brightness (2 msgs)</option>
+                <option value="rgb">Color only (1 msg)</option>
                 <option value="bri">Brightness only (1 msg)</option>
-                <option value="blink">Light Blink: colour + brightness in 1 msg</option>
+                <option value="blink">Light Blink: color + brightness in 1 msg</option>
               </select></label
             >
           </div>
@@ -1710,7 +1710,7 @@
             </div>
           </div>
           <small
-            >Each step uses a different colour and brightness, and the square shows what the lamp should show
+            >Each step uses a different color and brightness, and the square shows what the lamp should show
             right now. Watch the lamp: the smallest interval where it still matches every step is your
             reliable rate.</small
           >
@@ -2108,7 +2108,7 @@ const MESH = (() => {
           }
         }
       };
-      const PAGE_VERSION = "20261225-0711";
+      const PAGE_VERSION = "20261225-0758";
       const $ = (id) => document.getElementById(id);
       // Run logs go only to the local server (server.py). The public page sends and keeps none.
       let shipOk = location.protocol === "http:" && ["127.0.0.1", "localhost"].includes(location.hostname);
@@ -2942,11 +2942,25 @@ const MESH = (() => {
         rtStatus = "",
         libTempoAt = 0;
       const libCache = {};
-      function loadLib(url, glob) {
+      // aubio (GPL-3.0) isn't in this repository: it comes from a public CDN, with a second one as a backup. The page
+      // holds lamp keys, so the browser runs the file only if it matches this hash. A new version needs a new hash.
+      const AUBIO_URLS = [
+        "https://cdn.jsdelivr.net/npm/aubiojs@0.2.1/build/aubio.js",
+        "https://unpkg.com/aubiojs@0.2.1/build/aubio.js",
+      ];
+      const AUBIO_HASH = "sha384-S/1Dto66cAVrinKiTRw/YSlKVrjFXpLYeemblVppVian7GLEpEw8Gms1fh83dyd5";
+      const loadAubio = () =>
+        loadLib(AUBIO_URLS[0], "aubio", AUBIO_HASH).catch(() => loadLib(AUBIO_URLS[1], "aubio", AUBIO_HASH));
+      function loadLib(url, glob, hash) {
         if (window[glob]) return Promise.resolve();
         if (libCache[url]) return libCache[url];
         return (libCache[url] = new Promise((res, rej) => {
           const sc = document.createElement("script");
+          if (hash) {
+            sc.integrity = hash;
+            sc.crossOrigin = "anonymous";
+            sc.referrerPolicy = "no-referrer";
+          }
           sc.src = url;
           sc.onload = () => res();
           sc.onerror = () => {
@@ -2961,44 +2975,50 @@ const MESH = (() => {
 registerProcessor('oasis-tap',T);`;
       async function engineSetup() {
         if (!actx || !srcNode) return;
-        const E = ENG();
-        try {
-          if ((E.beats === "aubio" || E.tempo === "aubio") && !aubT) {
-            await loadLib("lib/aubio.js", "aubio");
-            const A = await window.aubio();
-            if (!tapNode) {
-              await actx.audioWorklet.addModule(
-                URL.createObjectURL(new Blob([TAP_SRC], { type: "text/javascript" })),
-              );
-              tapNode = new AudioWorkletNode(actx, "oasis-tap");
-              const z = actx.createGain();
-              z.gain.value = 0;
-              srcNode.connect(tapNode);
-              tapNode.connect(z).connect(actx.destination);
-            }
-            aubT = new A.Tempo(1024, 512, actx.sampleRate);
-            tapNode.port.onmessage = (ev) => {
-              if (!aubT) return;
-              if (aubT.do(ev.data)) aubBeatAt = performance.now();
-              aubBpm = aubT.getBpm();
-              aubConf = aubT.getConfidence();
-            };
-            log("aubio beat tracker running.");
-          }
-          if (E.tempo === "rtbpm" && !rtAn) {
-            await loadLib("lib/rtbpm.min.js", "RTBPM");
-            rtAn = await RTBPM.createRealtimeBpmAnalyzer(actx);
-            srcNode.connect(rtAn.input);
-            rtAn.on("reading", (r) => {
-              rtRead = r;
-              rtStatus = rtAn.state && rtAn.state.status;
-            });
-            log("BPM library (realtime-bpm-analyzer) running.");
-          }
-        } catch (e) {
-          log("Engine failed, using built-in:", e.message);
+        const E = ENG(),
+          src = srcNode;
+        const failed = (what) => (e) => {
+          log(what + " failed, using built-in:", e.message);
           rec("engine-error", e.message);
-        }
+        };
+        // The two libraries start separately, so the tempo still works if aubio can't be downloaded.
+        // Music may stop or restart while they load: then srcNode has changed and this run gives up.
+        const beats = async () => {
+          if (!(E.beats === "aubio" || E.tempo === "aubio") || aubT) return;
+          await loadAubio();
+          const A = await window.aubio();
+          await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([TAP_SRC], { type: "text/javascript" })));
+          if (srcNode !== src || aubT) return;
+          if (!tapNode) {
+            tapNode = new AudioWorkletNode(actx, "oasis-tap");
+            const z = actx.createGain();
+            z.gain.value = 0;
+            srcNode.connect(tapNode);
+            tapNode.connect(z).connect(actx.destination);
+          }
+          aubT = new A.Tempo(1024, 512, actx.sampleRate);
+          tapNode.port.onmessage = (ev) => {
+            if (!aubT) return;
+            if (aubT.do(ev.data)) aubBeatAt = performance.now();
+            aubBpm = aubT.getBpm();
+            aubConf = aubT.getConfidence();
+          };
+          log("aubio beat tracker running.");
+        };
+        const tempo = async () => {
+          if (E.tempo !== "rtbpm" || rtAn) return;
+          await loadLib("lib/rtbpm.min.js", "RTBPM");
+          const an = await RTBPM.createRealtimeBpmAnalyzer(actx);
+          if (srcNode !== src || rtAn) return;
+          rtAn = an;
+          srcNode.connect(rtAn.input);
+          rtAn.on("reading", (r) => {
+            rtRead = r;
+            rtStatus = rtAn.state && rtAn.state.status;
+          });
+          log("BPM library (realtime-bpm-analyzer) running.");
+        };
+        await Promise.all([beats().catch(failed("aubio")), tempo().catch(failed("BPM library"))]);
       }
       function engineStop() {
         try {
@@ -3143,7 +3163,10 @@ registerProcessor('oasis-tap',T);`;
           an.smoothingTimeConstant = 0.5;
           srcNode = actx.createMediaStreamSource(stream);
           srcNode.connect(an);
-          await engineSetup();
+          // A slow download must not hold up the show: start with the built-in beats, and aubio takes over when it arrives.
+          const st = stream;
+          await Promise.race([engineSetup(), sleep(1500)]);
+          if (stream !== st) return;
           rec("engine", ENGINE);
           if ($("mode").value !== "pulse") await ensureColor();
           $("stop").disabled = false;
