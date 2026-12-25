@@ -3,9 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Oasis Dance</title>
+    <title>Oasis Dance: music sync for Oasis Ambient lamps</title>
+    <meta name="description" content="Make an Oasis Ambient lamp follow your music, straight from Chrome over Bluetooth. Pick colours, set a timer, or try it on screen without a lamp. Free and unofficial." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Oasis Dance: music sync for Oasis Ambient lamps" />
+    <meta property="og:description" content="Make an Oasis Ambient lamp follow your music, straight from Chrome over Bluetooth. Pick colours, set a timer, or try it on screen without a lamp. Free and unofficial." />
+    <meta property="og:url" content="https://shvilam.github.io/oasis-dance/oasis-music.html" />
+    <meta property="og:image" content="https://shvilam.github.io/oasis-dance/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A round lamp glowing violet beside the words Oasis Dance" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- The app is oasis-music.html; this page only forwards the short address to it. -->
-    <meta http-equiv="refresh" content="0; url=oasis-music.html" />
+    <script>
+      // Keep the link's ?ref= and the site the visitor came from, which a plain redirect would lose.
+      try {
+        if (document.referrer) sessionStorage.setItem("oasis-from", document.referrer);
+      } catch (_) {}
+      location.replace("oasis-music.html" + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=oasis-music.html" /></noscript>
     <link rel="canonical" href="https://shvilam.github.io/oasis-dance/oasis-music.html" />
   </head>
   <body>

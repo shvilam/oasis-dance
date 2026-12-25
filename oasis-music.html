@@ -3,7 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Oasis Dance (local)</title>
+    <title>Oasis Dance: music sync for Oasis Ambient lamps</title>
+    <meta name="description" content="Make an Oasis Ambient lamp follow your music, straight from Chrome over Bluetooth. Pick colours, set a timer, or try it on screen without a lamp. Free and unofficial." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Oasis Dance: music sync for Oasis Ambient lamps" />
+    <meta property="og:description" content="Make an Oasis Ambient lamp follow your music, straight from Chrome over Bluetooth. Pick colours, set a timer, or try it on screen without a lamp. Free and unofficial." />
+    <meta property="og:url" content="https://shvilam.github.io/oasis-dance/oasis-music.html" />
+    <meta property="og:image" content="https://shvilam.github.io/oasis-dance/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A round lamp glowing violet beside the words Oasis Dance" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://shvilam.github.io/oasis-dance/oasis-music.html" />
     <style>
       :root {
         --bg: #121014;
@@ -1504,6 +1515,10 @@
         <a href="https://github.com/shvilam/oasis-dance#credits" target="_blank" rel="noopener">Full credits</a>
       </p>
       <p><a href="https://github.com/shvilam/oasis-dance" target="_blank" rel="noopener">Source code on GitHub</a></p>
+      <p id="a-count" hidden>
+        This page counts visits and steps such as “lamp connected”, anonymously and without cookies, using GoatCounter. Your
+        keys, lamp and music are never sent.
+      </p>
       <form method="dialog" class="acts"><button class="cta">Close</button></form>
     </dialog>
     <div class="layout">
@@ -2093,10 +2108,30 @@ const MESH = (() => {
           }
         }
       };
-      const PAGE_VERSION = "20261224-2000";
+      const PAGE_VERSION = "20261225-0711";
       const $ = (id) => document.getElementById(id);
       // Run logs go only to the local server (server.py). The public page sends and keeps none.
       let shipOk = location.protocol === "http:" && ["127.0.0.1", "localhost"].includes(location.hostname);
+      // Anonymous usage counts, only on the public page (goatcounter.com: no cookies, nothing kept in the browser).
+      // We send the request ourselves rather than load their script, so no outside code runs next to the lamp keys.
+      // Sent: the step name, the site the visitor came from, the ?ref= in the link, and the screen width.
+      const COUNTER = "shvilam"; // GoatCounter site code; empty = counting is off
+      const counted = new Set();
+      function count(step) {
+        try {
+          if (!COUNTER || location.hostname !== "shvilam.github.io" || navigator.webdriver || counted.has(step)) return;
+          if (location.hash === "#dont-count-me") sset("oasis-dont-count", "1");
+          if (sget("oasis-dont-count")) return;
+          counted.add(step);
+          const q = { p: step || location.pathname, t: "Oasis Dance", s: screen.width, rnd: Math.random().toString(36).slice(2, 7) };
+          if (step) q.e = "true";
+          else {
+            q.r = sessionStorage.getItem("oasis-from") || document.referrer; // index.html keeps the first referrer
+            q.q = location.search;
+          }
+          new Image().src = `https://${COUNTER}.goatcounter.com/count?` + new URLSearchParams(q);
+        } catch (_) {} // counting must never get in the way of the app
+      }
       const SHIP = [];
       const ship = (o) => {
         if (shipOk) SHIP.push(JSON.stringify(o));
@@ -2204,6 +2239,7 @@ const MESH = (() => {
           if (pick.addr != null) setLamp(pick.addr);
           showLampName();
           keysEvent({ ok: true });
+          count("keys-added");
         } catch (err) {
           log("Could not read keys:", err.message);
           $("meshinfo").textContent = err.message + (mesh ? " Still using the saved keys." : "");
@@ -2502,6 +2538,7 @@ const MESH = (() => {
           }
           showLampName();
           feedback("connected");
+          count("lamp-connected");
         } catch (err) {
           log("Connect failed:", err.message);
           try {
@@ -3112,6 +3149,7 @@ registerProcessor('oasis-tap',T);`;
           $("stop").disabled = false;
           log("Listening to", kind === "tab" ? "tab audio" : "microphone");
           feedback("sound");
+          count("music-started");
           beatFoundSent = false;
           raf = 1;
           musicTick = loop;
@@ -4349,8 +4387,9 @@ registerProcessor('oasis-tap',T);`;
       vlGo(vlTarget(), 0);
       vlLabel();
       $("ver").textContent = "v" + PAGE_VERSION;
+      $("a-count").hidden = !COUNTER;
       $("ver2").textContent = "v" + PAGE_VERSION;
-      document.title = "Oasis Dance v" + PAGE_VERSION;
+      document.title = "Oasis Dance";
       log("Page version", PAGE_VERSION);
       // Only one Oasis tab may drive the lamp: two tabs share the sender address + sequence counter and would collide (replay rejection).
       let primaryTab = true;
@@ -4543,6 +4582,8 @@ registerProcessor('oasis-tap',T);`;
         const home = () => (CAN_TAB && sget("oasis-mode") === "music" ? "sound" : "manual");
         const after = () => (!CAN_BT ? home() : !NET ? "keys" : SIM() ? "lamp" : home());
         root.classList.toggle("nobt", !CAN_BT);
+        count("");
+        if (!CAN_BT) count("no-bluetooth");
         if (!CAN_BT)
           el("w-hint").textContent =
             "This browser has no Bluetooth, so this is a preview on the on-screen lamp. To control a real lamp, open the page in Chrome or Edge on a computer.";
@@ -4555,7 +4596,7 @@ registerProcessor('oasis-tap',T);`;
         root.classList.toggle("nomusic", !CAN_TAB);
         let afterLamp = null; // the mode Connect was pressed in; null = home()
         document.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => show(after())));
-        document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => show(home())));
+        document.querySelectorAll("[data-skip]").forEach((b) => (b.onclick = () => (count("preview-opened"), show(home()))));
         el("c-keys").onclick = () => {
           el("e-keys").textContent = "";
           $("file").click();

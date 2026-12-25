@@ -82,8 +82,7 @@ Sizes per message (from our encoder):
 
 **i) Cloud side effects.**
 - **[G]** The lamp probably reports its new state to RainMaker after local changes. That's the 15–25 s lagged cloud state.
-- A music session may therefore generate a burst of cloud updates. That's harmless for you, but it's the same chattiness that drives their DynamoDB bill.
-- **Good interview question:** "Does the firmware debounce state reports to the cloud?"
+- A music session may therefore generate a burst of cloud updates.
 
 ## 4. Safe operating envelope (what the page enforces with "Lamp-safe limits")
 

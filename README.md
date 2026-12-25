@@ -127,6 +127,9 @@ The **Advanced** link at the bottom right has the full controls: tests, modes, b
 | Light is late or misses beats | Advanced > Lead ms "auto" should be ticked. Also keep the target set to the single lamp, not a room. |
 | Page looks old | Refresh with Cmd+Shift+R. |
 
+## Visitor counts
+The public page counts visits and steps such as "lamp connected" with [GoatCounter](https://www.goatcounter.com/help/privacy). It sets no cookies and never sends your keys, lamp or music. To opt out in your browser, open the page once with `#dont-count-me` at the end of the address. Local copies and forks count nothing.
+
 ## More ways to use Oasis lights
 For the lamps and their companion app, start with [Oasis](https://heyoasis.com/). These independent projects offer other ways to use them. Checked in December 2026.
 
