@@ -2108,7 +2108,7 @@ const MESH = (() => {
           }
         }
       };
-      const PAGE_VERSION = "20261225-0758";
+      const PAGE_VERSION = "20261226-1906";
       const $ = (id) => document.getElementById(id);
       // Run logs go only to the local server (server.py). The public page sends and keeps none.
       let shipOk = location.protocol === "http:" && ["127.0.0.1", "localhost"].includes(location.hostname);
@@ -3150,6 +3150,13 @@ registerProcessor('oasis-tap',T);`;
               audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
             });
           if (!stream.getAudioTracks().length) throw Error('no audio track — tick "Share tab audio"');
+          const st = stream;
+          /* "Stop sharing" in Chrome's own bar, or the shared tab was closed; our own stop() doesn't fire this */
+          st.getAudioTracks()[0].addEventListener("ended", () => {
+            if (stream !== st) return;
+            log("Sharing ended outside the page: music stopped.");
+            stopMusic();
+          });
           musicStart = performance.now();
           tempoOK = false;
           refSeed = 0;
@@ -3164,11 +3171,11 @@ registerProcessor('oasis-tap',T);`;
           srcNode = actx.createMediaStreamSource(stream);
           srcNode.connect(an);
           // A slow download must not hold up the show: start with the built-in beats, and aubio takes over when it arrives.
-          const st = stream;
           await Promise.race([engineSetup(), sleep(1500)]);
           if (stream !== st) return;
           rec("engine", ENGINE);
           if ($("mode").value !== "pulse") await ensureColor();
+          if (stream !== st) return;
           $("stop").disabled = false;
           log("Listening to", kind === "tab" ? "tab audio" : "microphone");
           feedback("sound");
@@ -4957,6 +4964,7 @@ registerProcessor('oasis-tap',T);`;
         function manTimer(min) {
           MAN.end = min ? Date.now() + min * 60000 : 0;
           MAN.min = min || 0;
+          MAN.real = !SIM(); /* this timer is for the real lamp, not the preview */
           if (min) MAN.note = "";
           manTimerUI();
           if (min) {
@@ -4967,6 +4975,7 @@ registerProcessor('oasis-tap',T);`;
         function manTick() {
           MAN.tick = false;
           if (!MAN.end) return;
+          if (!SIM()) MAN.real = true; /* connected after the timer was set */
           if (Date.now() >= MAN.end) {
             manTimerFire();
             return;
@@ -4995,7 +5004,7 @@ registerProcessor('oasis-tap',T);`;
           MAN.min = 0;
           MAN.on = false;
           MAN.dP = MAN.dC = MAN.dB = false;
-          MAN.note = "Turned off by the timer.";
+          MAN.note = "Turning off…";
           manUI();
           manTimerUI();
           rec("manual-timer", "fired");
@@ -5007,29 +5016,41 @@ registerProcessor('oasis-tap',T);`;
           while (MAN.busy) await sleep(20);
           MAN.busy = true;
           try {
-            const real = !SIM();
+            const real = MAN.real,
+              lost = () => real && SIM(); /* commands would now only reach the on-screen lamp */
+            let off = false,
+              white = false;
             /* fade out, then leave the lamp in white mode before switching it off: the Oasis app never switches the
                mode back itself, so a lamp left in colour mode would ignore the app's tones and schedule tomorrow */
-            for (let b = Math.round(MAN.b * 0.6); b > 1; b = Math.round(b * 0.6)) {
+            for (let b = Math.round(MAN.b * 0.6); b > 1 && !lost(); b = Math.round(b * 0.6)) {
               await sendWait(MESH.cmd.brightness(b));
               await sleep(200);
             }
-            await sendWait(MESH.cmd.brightness(1));
-            await sendWait(MESH.cmd.mode(false));
-            await sendWait(MESH.cmd.cct(3000));
-            await sendWait(MESH.cmd.power(false));
-            colorMode = "white";
-            if (real) {
+            if (!lost()) await sendWait(MESH.cmd.brightness(1));
+            if (!lost()) white = (await sendWait(MESH.cmd.mode(false))).ok;
+            if (!lost()) white = (await sendWait(MESH.cmd.cct(3000))).ok && white;
+            if (!lost()) off = (await sendWait(MESH.cmd.power(false))).ok && !lost();
+            if (white) colorMode = "white";
+            if (!off) {
+              MAN.on = true; /* so the button offers "Turn off" */
+              MAN.note = lost()
+                ? "Disconnected. Lamp may still be on."
+                : "No answer. Lamp may still be on.";
+              log("Timer: the lamp was not switched off:", lost() ? "disconnected." : "sending failed.");
+              manUI();
+            } else if (real) {
               await sleep(400);
               try {
                 dev && dev.gatt.disconnect();
               } catch (_) {}
-              MAN.note = "Turned off by the timer. The lamp is back with the Oasis app.";
-              log("Timer: lamp off, back in white mode, disconnected.");
-            }
+              MAN.note = "Turned off by the timer." + (white ? " The lamp is back with the Oasis app." : "");
+              log("Timer: lamp off" + (white ? ", back in white mode" : "") + ", disconnected.");
+            } else MAN.note = "Turned off by the timer.";
           } catch (e) {
             log("Timer: could not switch the lamp off:", e.message);
-            MAN.note = "The timer ended, but the lamp did not answer.";
+            MAN.on = true;
+            MAN.note = "No answer. Lamp may still be on.";
+            manUI();
           } finally {
             MAN.busy = false;
             manTimerUI();
